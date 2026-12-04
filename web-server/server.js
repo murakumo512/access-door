@@ -5,6 +5,8 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', true);
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 const DEVICE_API_KEY = process.env.DEVICE_API_KEY || 'rahasia-esp32-key-2026';
@@ -15,6 +17,80 @@ const FIRMWARE_BIN_FILE = path.join(FIRMWARE_DIR, 'latest.bin');
 const FIRMWARE_META_FILE = path.join(FIRMWARE_DIR, 'meta.json');
 const SOURCES_DIR = path.join(DATA_DIR, 'sources');
 const FACES_FILE = path.join(DATA_DIR, 'faces.json');
+
+// Security Headers (CSP, Anti-Clickjacking, Anti-MIME Sniffing, HSTS)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self';"
+  );
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+function getClientIp(req) {
+  const cfIp = req.headers['cf-connecting-ip'];
+  if (cfIp) return String(cfIp).trim();
+  const xff = req.headers['x-forwarded-for'];
+  if (xff) return String(xff).split(',')[0].trim();
+  return req.ip || req.socket?.remoteAddress || 'unknown';
+}
+
+function safeEqualStr(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a || ''), 'utf8').digest();
+  const hb = crypto.createHash('sha256').update(String(b || ''), 'utf8').digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function hashPassword(plain) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(plain || ''), salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(plain, stored) {
+  const s = String(stored || '');
+  if (s.startsWith('scrypt$')) {
+    const parts = s.split('$');
+    if (parts.length !== 3) return false;
+    const [, salt, hexHash] = parts;
+    try {
+      const derived = crypto.scryptSync(String(plain || ''), salt, 64);
+      const expected = Buffer.from(hexHash, 'hex');
+      return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
+  }
+  return safeEqualStr(plain, s);
+}
+
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam
+const LOGIN_MAX_FAILS = 8;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 menit
+const loginAttempts = new Map(); // ip -> { count, resetAt }
+const apiRateMap = new Map(); // ip -> { count, resetAt }
+
+app.use('/api/admin', (req, res, next) => {
+  const ip = getClientIp(req);
+  const now = Date.now();
+  let rec = apiRateMap.get(ip);
+  if (!rec || now > rec.resetAt) {
+    rec = { count: 0, resetAt: now + 60 * 1000 };
+    apiRateMap.set(ip, rec);
+  }
+  rec.count += 1;
+  if (rec.count > 240) {
+    return res.status(429).json({ error: 'Terlalu banyak permintaan. Coba lagi sebentar.' });
+  }
+  next();
+});
 
 app.use('/api/device/source-upload', express.text({ type: 'text/plain', limit: '512kb' }));
 app.use(express.json({ limit: '6mb' }));
@@ -265,6 +341,16 @@ function loadDb() {
       } else if (superAdmin.username === 'admin' && process.env.ADMIN_PASSWORD) {
         superAdmin.password = process.env.ADMIN_PASSWORD;
       }
+
+      // Auto-hash semua password plaintext ke scrypt$ agar aman di db.json
+      let migratedPasswords = false;
+      for (const adm of db.admins) {
+        if (adm.password && !String(adm.password).startsWith('scrypt$')) {
+          adm.password = hashPassword(String(adm.password));
+          migratedPasswords = true;
+        }
+      }
+      if (migratedPasswords) saveDb();
 
       const firstSiteId = Object.keys(db.sites)[0] || 'site-pusat';
       for (const door of Object.values(db.doors)) {
@@ -644,17 +730,23 @@ function markDoorPhysicallyClosed(door) {
 // ============================================================================
 
 function resolveUserFromRequest(req) {
-  const token = req.headers['x-admin-token'] || req.query.token;
+  const headerToken = req.headers['x-admin-token'];
+  const streamQueryToken = req.path === '/api/admin/stream' ? req.query.token : null;
+  const token = headerToken || streamQueryToken;
   if (token && sessions.has(token)) {
     const sess = sessions.get(token);
+    if (Date.now() - sess.createdAt > SESSION_TTL_MS) {
+      sessions.delete(token);
+      return null;
+    }
     const found = db.admins.find((a) => a.username === sess.username);
     if (found) return found;
   }
 
-  // Fallback kompatibilitas x-admin-password
-  const legacyPw = req.headers['x-admin-password'] || req.query.adminPassword;
+  // Fallback header x-admin-password saja (tidak lagi mengizinkan query URL)
+  const legacyPw = req.headers['x-admin-password'];
   if (legacyPw) {
-    const foundByPw = db.admins.find((a) => a.password === legacyPw);
+    const foundByPw = db.admins.find((a) => verifyPassword(legacyPw, a.password));
     if (foundByPw) return foundByPw;
   }
   return null;
@@ -689,7 +781,7 @@ function requireSuperAdmin(req, res, next) {
 
 function requireDeviceKey(req, res, next) {
   const key = req.headers['x-api-key'];
-  if (key !== DEVICE_API_KEY) {
+  if (!safeEqualStr(key, DEVICE_API_KEY)) {
     return res.status(403).json({ error: 'Invalid Device API Key' });
   }
   next();
@@ -1198,25 +1290,52 @@ app.post('/api/device/event', requireDeviceKey, (req, res) => {
 // ============================================================================
 
 app.post('/api/admin/login', (req, res) => {
-  const { username = 'admin', password } = req.body;
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const rec = loginAttempts.get(ip);
+  if (rec && now < rec.resetAt && rec.count >= LOGIN_MAX_FAILS) {
+    const waitMin = Math.ceil((rec.resetAt - now) / 60000);
+    return res.status(429).json({
+      error: `Terlalu banyak percobaan login gagal. Coba lagi dalam ${waitMin} menit.`
+    });
+  }
+
+  const { username = 'admin', password } = req.body || {};
   const cleanUser = String(username || 'admin').trim().toLowerCase();
+  const plainPw = String(password || '');
 
   const found = db.admins.find(
-    (a) => a.username.toLowerCase() === cleanUser && a.password === String(password || '')
+    (a) => a.username.toLowerCase() === cleanUser && verifyPassword(plainPw, a.password)
   );
 
   if (!found) {
+    const nextRec = (!rec || now >= rec.resetAt)
+      ? { count: 1, resetAt: now + LOGIN_WINDOW_MS }
+      : { count: rec.count + 1, resetAt: rec.resetAt };
+    loginAttempts.set(ip, nextRec);
     return res.status(401).json({ error: 'Username atau Password salah!' });
   }
 
-  const token = crypto.randomBytes(24).toString('hex');
-  sessions.set(token, { username: found.username, createdAt: Date.now() });
+  loginAttempts.delete(ip);
+  if (!String(found.password || '').startsWith('scrypt$')) {
+    found.password = hashPassword(plainPw);
+    saveDb();
+  }
+
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, { username: found.username, createdAt: now });
 
   return res.json({
     ok: true,
     token,
     user: sanitizeUser(found)
   });
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  const token = req.headers['x-admin-token'];
+  if (token) sessions.delete(token);
+  return res.json({ ok: true });
 });
 
 app.get('/api/admin/state', requireAdmin, (req, res) => {
@@ -1340,7 +1459,7 @@ app.post('/api/admin/users', requireAdmin, requireSuperAdmin, (req, res) => {
     db.admins[existingIdx] = {
       ...existing,
       name: String(name).trim(),
-      password: password ? String(password) : existing.password,
+      password: password ? hashPassword(String(password)) : existing.password,
       role: finalRole,
       accessMode: finalMode,
       allowedSites: finalSites
@@ -1351,7 +1470,7 @@ app.post('/api/admin/users', requireAdmin, requireSuperAdmin, (req, res) => {
     }
     db.admins.push({
       username: cleanUsername,
-      password: String(password),
+      password: hashPassword(String(password)),
       name: String(name).trim(),
       role: finalRole,
       accessMode: finalMode,
