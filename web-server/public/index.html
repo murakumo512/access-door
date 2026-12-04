@@ -4667,8 +4667,13 @@ void sendExitButtonToServer() {
     return;
   }
 
+  WiFiClientSecure secClient;
   HTTPClient http;
-  http.begin(String(SERVER_BASE) + "/api/device/event");
+  if (!beginServerHttp(http, secClient, "/api/device/event")) {
+    Serial.println("[EXIT] Gagal inisialisasi HTTP/HTTPS.");
+    unlockDoor(defaultUnlockMs);
+    return;
+  }
   http.addHeader("Content-Type", "application/json");
   http.addHeader("x-api-key", DEVICE_API_KEY);
   http.setTimeout(3000);
@@ -4706,6 +4711,7 @@ void sendExitButtonToServer() {
 ` : '') + soundLoopBlock;
 
       const code = `${headerLine}#include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 
 // ================= KONFIGURASI PERANGKAT =================
@@ -4772,14 +4778,27 @@ unsigned long extractNumberField(const String& json, const String& key, unsigned
   return val > 0 ? val : fallback;
 }
 
+bool beginServerHttp(HTTPClient& http, WiFiClientSecure& secClient, const String& path) {
+  String url = String(SERVER_BASE) + path;
+  if (url.startsWith("https://")) {
+    secClient.setInsecure();
+    return http.begin(secClient, url);
+  }
+  return http.begin(url);
+}
+
 void sendCardTapToServer(unsigned long uid) {
   if (WiFi.status() != WL_CONNECTED) {
     Serial.println("[RFID] WiFi belum terhubung.");
     return;
   }
 
+  WiFiClientSecure secClient;
   HTTPClient http;
-  http.begin(String(SERVER_BASE) + "/api/device/event");
+  if (!beginServerHttp(http, secClient, "/api/device/event")) {
+    Serial.println("[RFID] Gagal inisialisasi HTTP/HTTPS.");
+    return;
+  }
   http.addHeader("Content-Type", "application/json");
   http.addHeader("x-api-key", DEVICE_API_KEY);
   http.setTimeout(3000);
@@ -4811,8 +4830,11 @@ void sendHeartbeat() {
     return;
   }
 
+  WiFiClientSecure secClient;
   HTTPClient http;
-  http.begin(String(SERVER_BASE) + "/api/device/heartbeat");
+  if (!beginServerHttp(http, secClient, "/api/device/heartbeat")) {
+    return;
+  }
   http.addHeader("Content-Type", "application/json");
   http.addHeader("x-api-key", DEVICE_API_KEY);
   http.setTimeout(3000);
