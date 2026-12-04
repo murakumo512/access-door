@@ -9,8 +9,8 @@ services:
       - "3000:3000"
     environment:
       - PORT=3000
-      - ADMIN_PASSWORD=CHANGE_ME_ADMIN_PASSWORD
-      - DEVICE_API_KEY=CHANGE_ME_DEVICE_API_KEY
+      - ADMIN_PASSWORD=admin123
+      - DEVICE_API_KEY=rahasia-esp32-key-2026
       - DATA_DIR=/app/data
       - TZ=Asia/Jakarta
     volumes:

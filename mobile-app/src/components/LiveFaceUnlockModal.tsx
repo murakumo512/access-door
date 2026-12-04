@@ -99,9 +99,9 @@ export function LiveFaceUnlockModal({
 
       const resized = await ImageManipulator.manipulateAsync(
         pic.uri,
-        [{ resize: { width: 480 } }],
+        [{ resize: { width: 360 } }],
         {
-          compress: 0.72,
+          compress: 0.58,
           format: ImageManipulator.SaveFormat.JPEG,
           base64: true,
         }
@@ -182,10 +182,20 @@ export function LiveFaceUnlockModal({
 
   useEffect(() => {
     if (!visible || !permission?.granted) return;
-    const timer = setInterval(() => {
-      scanOneFrame(false);
-    }, 950);
-    return () => clearInterval(timer);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const loop = async () => {
+      if (cancelled) return;
+      await scanOneFrame(false);
+      if (!cancelled) {
+        timer = setTimeout(loop, 200);
+      }
+    };
+    timer = setTimeout(loop, 250);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [visible, permission?.granted, autoScan, selectedDoorId, durationSec]);
 
   const toneStyle =
@@ -392,20 +402,20 @@ export function LiveFaceUnlockModal({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#090d16', paddingTop: 44, paddingBottom: 20 },
+  container: { flex: 1, backgroundColor: '#090d16', paddingTop: 34, paddingBottom: 14 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 10,
+    paddingHorizontal: 14,
+    paddingBottom: 6,
   },
-  title: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
-  sub: { fontSize: 11.5, color: '#94a3b8', marginTop: 2 },
+  title: { fontSize: 17, fontWeight: '700', color: '#f8fafc' },
+  sub: { fontSize: 11, color: '#94a3b8', marginTop: 1 },
   closeBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     backgroundColor: '#1e293b',
     alignItems: 'center',
     justifyContent: 'center',
@@ -414,8 +424,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 16,
-    marginBottom: 10,
+    paddingHorizontal: 14,
+    marginBottom: 6,
   },
   doorPillsWrap: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   doorPill: {
@@ -445,8 +455,8 @@ const styles = StyleSheet.create({
   },
   cameraWrap: {
     flex: 1,
-    marginHorizontal: 16,
-    borderRadius: 18,
+    marginHorizontal: 6,
+    borderRadius: 16,
     overflow: 'hidden',
     backgroundColor: '#0f172a',
     borderWidth: 1,

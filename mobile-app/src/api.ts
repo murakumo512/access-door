@@ -10,24 +10,32 @@ import {
 const KEY_SERVER_URL = 'acd_server_url';
 const KEY_TOKEN = 'acd_admin_token';
 const KEY_BIOMETRIC = 'acd_biometric_enabled';
+const KEY_THEME = 'acd_theme_mode';
 
-export const DEFAULT_SERVER_URL = 'https://access-door.example.com';
+export const DEFAULT_SERVER_URL = 'https://acd.luhulima.my.id';
 
 export async function getSavedConfig(): Promise<{
   serverUrl: string;
   token: string | null;
   biometricEnabled: boolean;
+  themeMode: 'dark' | 'light';
 }> {
-  const [serverUrl, token, bio] = await Promise.all([
+  const [serverUrl, token, bio, theme] = await Promise.all([
     SecureStore.getItemAsync(KEY_SERVER_URL),
     SecureStore.getItemAsync(KEY_TOKEN),
     SecureStore.getItemAsync(KEY_BIOMETRIC),
+    SecureStore.getItemAsync(KEY_THEME),
   ]);
   return {
     serverUrl: serverUrl || DEFAULT_SERVER_URL,
     token,
     biometricEnabled: bio !== 'false',
+    themeMode: theme === 'light' ? 'light' : 'dark',
   };
+}
+
+export async function saveThemePref(mode: 'dark' | 'light'): Promise<void> {
+  await SecureStore.setItemAsync(KEY_THEME, mode);
 }
 
 export async function saveAuthSession(serverUrl: string, token: string): Promise<void> {

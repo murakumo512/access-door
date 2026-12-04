@@ -2,20 +2,26 @@
   "expo": {
     "name": "Access Door Control",
     "slug": "access-door-mobile",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "backgroundColor": "#090d16",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#090d16"
+    },
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.example.accessdoor",
+      "bundleIdentifier": "id.my.luhulima.accessdoor",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Gunakan Face ID untuk verifikasi sebelum membuka pintu akses.",
         "NSCameraUsageDescription": "Gunakan kamera untuk fitur Live Face Unlock dan pendaftaran wajah."
       }
     },
     "android": {
-      "package": "com.example.accessdoor",
+      "package": "id.my.luhulima.accessdoor",
       "permissions": [
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT",

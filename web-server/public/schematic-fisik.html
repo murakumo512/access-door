@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagram Skematik 1:1 Hardware Fisik - Semua ESP32 & Tipe Lock</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0b0f19; color: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .wire { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke-width 0.15s, stroke-opacity 0.15s, opacity 0.2s; cursor: pointer; }
+    .wire:hover { stroke-width: 6.5px !important; stroke-opacity: 1 !important; filter: drop-shadow(0 0 10px currentColor); }
+    .wire-dim { opacity: 0.12 !important; }
+    .badge-dist { transition: opacity 0.2s ease, transform 0.2s ease; }
+    .tooltip-box { pointer-events: none; transition: opacity 0.15s ease; }
+    .color-pill { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .color-pill:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="p-3 md:p-6 min-h-screen">
+  <div class="max-w-[1680px] mx-auto space-y-4">
+    
+    <!-- HEADER & KONTROL -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-2xl space-y-3 backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 id="hdr-title" class="text-xl md:text-2xl font-black text-white flex items-center gap-2.5">
+            <span class="p-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">⚡</span>
+            <span id="hdr-title-text">Skematik 1:1 Hardware Fisik (Shield DT-Y6593 + EM Lock 2 Kabel)</span>
+          </h1>
+          <p id="hdr-subtitle" class="text-xs md:text-sm text-slate-400 mt-1">
+            Posisi pin 100% sesuai board fisik: <b class="text-rose-400">5V di pojok kiri bawah</b>, <b class="text-pink-400">P27 di kiri tengah</b>, <b class="text-purple-400">P4, P18, P19, P23 di kanan</b>.
+          </p>
+        </div>
+
+        <!-- BOARD & LOCK SELECTORS -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex flex-wrap gap-1" id="boardNav">
+            <button onclick="setBoard('cp2102')" id="btn-board-cp2102" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow">ESP32 CP2102 (DT-Y6593)</button>
+            <button onclick="setBoard('s3')" id="btn-board-s3" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800">ESP32-S3 (44-Pin USB-C)</button>
+            <button onclick="setBoard('psu_only')" id="btn-board-psu_only" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800">PSU Control 12V 3A (No Controller)</button>
+          </div>
+          <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex flex-wrap gap-1" id="lockNav">
+            <button onclick="setLock('em2')" id="btn-lock-em2" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow">EM Lock 2 Kabel</button>
+            <button onclick="setLock('em5')" id="btn-lock-em5" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800">EM Lock 5 Kabel</button>
+            <button onclick="setLock('bolt5')" id="btn-lock-bolt5" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800">Drop Bolt 5 Kabel</button>
+          </div>
+          <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex flex-wrap gap-1" id="readerNav">
+            <button onclick="setReader(true)" id="btn-reader-on" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow">Pakai Reader RFID</button>
+            <button onclick="setReader(false)" id="btn-reader-off" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800">Tanpa Reader (Web + Exit)</button>
+            <button onclick="toggleSound()" id="btn-sound-toggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-lime-300 hover:bg-slate-800">🎤 + Sensor Suara (SEN-0014)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WIRE LAYER FILTER & DISTANCE TOGGLE -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+        <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex flex-wrap gap-1" id="filterNav">
+          <button onclick="filterLayer('all')" id="btn-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow">Semua Kabel</button>
+          <button onclick="filterLayer('power5v')" id="btn-power5v" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-300 hover:bg-slate-800">1. Jalur 5V (Merah)</button>
+          <button onclick="filterLayer('power12v')" id="btn-power12v" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800">2. Jalur 12V (Kuning)</button>
+          <button onclick="filterLayer('gnd')" id="btn-gnd" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800">3. Jalur GND (Abu-abu)</button>
+          <button onclick="filterLayer('rfid')" id="btn-rfid" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 hover:bg-slate-800">4. Wiegand D0/D1/Beep</button>
+          <button onclick="filterLayer('gpio')" id="btn-gpio" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-300 hover:bg-slate-800">5. GPIO Relay, Exit &amp; Sensor</button>
+        </div>
+
+        <button onclick="toggleDistances()" id="btn-dist-toggle" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/50 flex items-center gap-1.5 shadow">
+          <span>📏 Label Jarak:</span> <b id="dist-status" class="text-emerald-400">AKTIF</b>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANDUAN WARNA KABEL (LEGEND BAR) -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+      <div class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+        <span>📖 Kamus Kode Warna Kabel Resmi (Seragam &amp; Standar)</span>
+      </div>
+      <div id="legend-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2 text-xs"></div>
+    </div>
+
+    <!-- SVG CANVAS CONTAINER -->
+    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 md:p-5 shadow-2xl overflow-x-auto relative">
+      <svg viewBox="0 0 1660 1020" class="w-full min-w-[1300px] h-auto select-none font-sans" id="schematic-svg">
+        <defs>
+          <filter id="shadow" x="-5%" y="-5%" width="115%" height="115%">
+            <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.6"/>
+          </filter>
+          <pattern id="dot-grid" width="25" height="25" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#1e293b" />
+          </pattern>
+        </defs>
+
+        <rect width="100%" height="100%" fill="url(#dot-grid)" />
+
+        <!-- ZONE 1: BOX PANEL -->
+        <rect x="25" y="20" width="895" height="975" rx="18" fill="#0f172a" fill-opacity="0.45" stroke="#10b981" stroke-width="2" stroke-dasharray="8,6"/>
+        <g transform="translate(45, 35)">
+          <rect x="0" y="0" width="620" height="28" rx="7" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+          <text id="zone1-label" x="14" y="19" fill="#a7f3d0" font-size="12" font-weight="900" letter-spacing="0.5">📦 ZONA 1: DI DALAM BOX PANEL (ESP32 DT-Y6593 + STEPDOWN + RELAY MERAH + PSU)</text>
+        </g>
+
+        <!-- ZONE 2: BELDEN CAT6 CORRIDOR -->
+        <rect x="940" y="20" width="220" height="975" rx="18" fill="#1e1b4b" fill-opacity="0.25" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <g transform="translate(950, 35)">
+          <rect x="0" y="0" width="200" height="28" rx="7" fill="#312e81" stroke="#818cf8" stroke-width="1.2"/>
+          <text x="100" y="18" text-anchor="middle" fill="#c7d2fe" font-size="10.5" font-weight="900">🚀 TARIKAN BELDEN CAT6</text>
+        </g>
+
+        <!-- ZONE 3: DOOR AREA -->
+        <rect x="1180" y="20" width="455" height="975" rx="18" fill="#0f172a" fill-opacity="0.45" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8,6"/>
+        <g transform="translate(1200, 35)">
+          <rect x="0" y="0" width="415" height="28" rx="7" fill="#78350f" stroke="#f59e0b" stroke-width="1.2"/>
+          <text x="14" y="19" fill="#fde68a" font-size="12" font-weight="900" letter-spacing="0.5">🚪 ZONA 3: AREA KUSEN PINTU (Alat &amp; WAGO SPL)</text>
+        </g>
+
+        <!-- KOMPONEN 1: ESP32 BOARD (DYNAMIC) -->
+        <g id="comp-esp32" transform="translate(60, 180)" filter="url(#shadow)"></g>
+
+        <!-- KOMPONEN 2: LOGIC LEVEL SHIFTER -->
+        <g id="comp-shifter" transform="translate(450, 140)" filter="url(#shadow)">
+          <rect x="0" y="0" width="170" height="230" rx="10" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2.5"/>
+          <rect x="15" y="12" width="140" height="26" rx="5" fill="#172554"/>
+          <text x="85" y="29" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">LOGIC LEVEL SHIFTER</text>
+          <g fill="#0f172a" stroke="#60a5fa" stroke-width="1.2">
+            <rect x="68" y="75" width="34" height="22" rx="3"/><text x="85" y="90" text-anchor="middle" fill="#93c5fd" font-size="7" font-family="monospace">CH1</text>
+            <rect x="68" y="115" width="34" height="22" rx="3"/><text x="85" y="130" text-anchor="middle" fill="#93c5fd" font-size="7" font-family="monospace">CH2</text>
+            <rect x="68" y="155" width="34" height="22" rx="3"/><text x="85" y="170" text-anchor="middle" fill="#93c5fd" font-size="7" font-family="monospace">CH3</text>
+          </g>
+          <g font-family="monospace" font-size="9.5" font-weight="bold">
+            <rect x="10" y="46" width="36" height="18" rx="4" fill="#0284c7"/>
+            <text x="28" y="59" text-anchor="middle" fill="#fff">LV</text>
+            <circle cx="16" cy="55" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="16" cy="85" r="5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
+            <text x="28" y="89" fill="#86efac">LV1</text>
+            <circle cx="16" cy="125" r="5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="28" y="129" fill="#f8fafc">LV2</text>
+            <circle cx="16" cy="165" r="5" fill="#fb923c" stroke="#fff" stroke-width="1.5"/>
+            <text x="28" y="169" fill="#fdba74">LV3</text>
+            <circle cx="16" cy="200" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="28" y="204" fill="#cbd5e1">GND</text>
+          </g>
+          <g font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="end">
+            <rect x="124" y="46" width="36" height="18" rx="4" fill="#b91c1c"/>
+            <text x="142" y="59" text-anchor="middle" fill="#fff">HV</text>
+            <circle cx="154" cy="55" r="5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="154" cy="85" r="5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
+            <text x="142" y="89" fill="#86efac">HV1</text>
+            <circle cx="154" cy="125" r="5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="142" y="129" fill="#f8fafc">HV2</text>
+            <circle cx="154" cy="165" r="5" fill="#fb923c" stroke="#fff" stroke-width="1.5"/>
+            <text x="142" y="169" fill="#fdba74">HV3</text>
+            <circle cx="154" cy="200" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="142" y="204" fill="#cbd5e1">GND</text>
+          </g>
+        </g>
+
+        <!-- KOMPONEN 3: MODUL RELAY MERAH 2-CHANNEL -->
+        <g id="comp-relay" transform="translate(450, 410)" filter="url(#shadow)">
+          <rect x="0" y="0" width="185" height="215" rx="10" fill="#881337" stroke="#e11d48" stroke-width="2.5"/>
+          <rect x="15" y="10" width="155" height="24" rx="5" fill="#4c0519"/>
+          <text x="92" y="26" text-anchor="middle" fill="#fecdd3" font-size="9" font-weight="900">2 RELAY MODULE (RED PCB)</text>
+          <rect x="25" y="42" width="70" height="75" rx="4" fill="#1d4ed8" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="60" y="75" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">RELAY 1</text>
+          <text x="60" y="88" text-anchor="middle" fill="#93c5fd" font-size="7">5VDC (DIPAKAI)</text>
+          <rect x="25" y="125" width="70" height="75" rx="4" fill="#1e3a8a" stroke="#1d4ed8" stroke-width="1.5" opacity="0.6"/>
+          <text x="60" y="160" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="bold">RELAY 2</text>
+          <text x="60" y="172" text-anchor="middle" fill="#64748b" font-size="7">(Cadangan)</text>
+          <g font-family="monospace" font-size="8.5" font-weight="bold">
+            <circle cx="14" cy="55" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+            <text x="24" y="59" fill="#fca5a5">DC+ / VCC (5V)</text>
+            <circle cx="14" cy="85" r="5.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="24" y="89" fill="#cbd5e1">DC- / GND</text>
+            <circle cx="14" cy="115" r="5.5" fill="#a855f7" stroke="#fff" stroke-width="1.5"/>
+            <text id="relay-in1-label" x="24" y="119" fill="#d8b4fe">IN1 (P4 Sinyal)</text>
+            <circle cx="14" cy="145" r="4" fill="#0f172a"/><text x="24" y="149" fill="#64748b">IN2 (Cadangan)</text>
+          </g>
+          <rect x="10" y="170" width="30" height="30" rx="3" fill="#0f172a" stroke="#334155"/>
+          <text x="25" y="188" text-anchor="middle" fill="#facc15" font-size="7" font-weight="black">H</text>
+          <rect x="130" y="42" width="45" height="75" rx="4" fill="#0369a1" stroke="#0284c7" stroke-width="1.5"/>
+          <g font-family="monospace" font-size="8.5" font-weight="bold" text-anchor="end">
+            <circle cx="152" cy="54" r="5" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="142" y="57" fill="#a7f3d0">NO1</text>
+            <circle cx="152" cy="78" r="5.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+            <text x="142" y="81" fill="#fde047">COM1</text>
+            <circle cx="152" cy="102" r="5.5" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/>
+            <text x="142" y="105" fill="#a5f3fc">NC1</text>
+          </g>
+        </g>
+
+        <!-- KOMPONEN 4: MODUL STEPDOWN DC-DC -->
+        <g id="comp-stepdown" transform="translate(430, 650)" filter="url(#shadow)">
+          <rect x="0" y="0" width="220" height="125" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+          <rect x="15" y="10" width="190" height="22" rx="4" fill="#0f172a"/>
+          <text x="110" y="25" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="900">STEPDOWN BUCK (12V ➔ 5.0V)</text>
+          <circle cx="45" cy="72" r="18" fill="#090d16" stroke="#475569" stroke-width="2"/>
+          <text x="45" y="76" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="bold">220</text>
+          <rect x="75" y="42" width="70" height="26" rx="4" fill="#020617" stroke="#1e293b"/>
+          <text x="110" y="60" text-anchor="middle" fill="#22c55e" font-size="12" font-weight="900" font-family="monospace">5.00V</text>
+          <rect x="80" y="76" width="60" height="22" rx="3" fill="#1d4ed8" stroke="#3b82f6"/>
+          <circle cx="110" cy="87" r="6" fill="#d97706" stroke="#fef08a" stroke-width="1.2"/>
+          <line x1="106" y1="87" x2="114" y2="87" stroke="#000" stroke-width="1.5"/>
+          <text x="110" y="112" text-anchor="middle" fill="#bfdbfe" font-size="7.5" font-weight="bold">Baut Kuningan (Setel 5V)</text>
+          <g font-family="monospace" font-size="9" font-weight="bold">
+            <circle cx="16" cy="50" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+            <text x="26" y="54" fill="#fca5a5">OUT+ (5V)</text>
+            <circle cx="16" cy="95" r="5.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="26" y="99" fill="#cbd5e1">OUT- (GND)</text>
+          </g>
+          <g font-family="monospace" font-size="9" font-weight="bold" text-anchor="end">
+            <circle cx="204" cy="50" r="5.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+            <text x="194" y="54" fill="#fde047">IN+ (12V)</text>
+            <circle cx="204" cy="95" r="5.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="194" y="99" fill="#cbd5e1">IN- (GND)</text>
+          </g>
+        </g>
+
+        <!-- KOMPONEN 5: POWER SUPPLY 12V -->
+        <g id="comp-psu" transform="translate(430, 810)" filter="url(#shadow)">
+          <rect x="0" y="0" width="445" height="115" rx="10" fill="#334155" stroke="#475569" stroke-width="2"/>
+          <rect x="15" y="12" width="415" height="26" rx="5" fill="#1e293b"/>
+          <text x="222" y="30" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="900">⚡ POWER SUPPLY 12V DC (Mean Well / Jaring)</text>
+          <rect x="15" y="48" width="415" height="55" rx="5" fill="#0f172a" stroke="#1e293b"/>
+          <g font-family="monospace" font-size="9" font-weight="bold">
+            <circle cx="45" cy="76" r="7" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="45" y="96" text-anchor="middle" fill="#f59e0b">L (PLN)</text>
+            <circle cx="105" cy="76" r="7" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="105" y="96" text-anchor="middle" fill="#f59e0b">N (PLN)</text>
+            <circle cx="165" cy="76" r="7" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <text x="165" y="96" text-anchor="middle" fill="#94a3b8">GND(PE)</text>
+            <circle cx="280" cy="76" r="8" fill="#64748b" stroke="#fff" stroke-width="2"/>
+            <text x="280" y="98" text-anchor="middle" fill="#cbd5e1" font-size="10">-V (GND)</text>
+            <circle cx="380" cy="76" r="8" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+            <text x="380" y="98" text-anchor="middle" fill="#fde047" font-size="10">+V (12V)</text>
+          </g>
+        </g>
+
+        <!-- KOMPONEN 6: WAGO PCT -->
+        <g id="comp-wago-pct-12v" transform="translate(710, 140)" filter="url(#shadow)">
+          <rect x="0" y="0" width="165" height="150" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/>
+          <rect x="10" y="10" width="145" height="30" rx="5" fill="#78350f"/>
+          <text x="82" y="25" text-anchor="middle" fill="#fef3c7" font-size="10" font-weight="900">WAGO PCT-213 (HUB)</text>
+          <text x="82" y="36" text-anchor="middle" fill="#fde68a" font-size="7.5">SEMUA LUBANG = KUNING (+12V)</text>
+          <g font-family="monospace" font-size="8.5">
+            <rect x="12" y="50" width="141" height="24" rx="4" fill="#d97706"/>
+            <circle cx="24" cy="62" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+            <text x="36" y="66" fill="#fff" font-weight="bold">1. Dari PSU (+12V)</text>
+            <rect x="12" y="82" width="141" height="24" rx="4" fill="#d97706"/>
+            <circle cx="141" cy="94" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+            <text x="24" y="98" fill="#fff" font-weight="bold">2. Ke Reader &amp; Stepdown</text>
+            <rect x="12" y="114" width="141" height="24" rx="4" fill="#d97706"/>
+            <circle cx="24" cy="126" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+            <text x="36" y="130" fill="#fff" font-weight="bold">3. Ke Relay COM1</text>
+          </g>
+        </g>
+
+        <g id="comp-wago-pct-gnd" transform="translate(710, 340)" filter="url(#shadow)">
+          <rect x="0" y="0" width="165" height="240" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+          <rect x="10" y="10" width="145" height="30" rx="5" fill="#334155"/>
+          <text x="82" y="25" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="900">WAGO PCT-215 (HUB)</text>
+          <text x="82" y="36" text-anchor="middle" fill="#cbd5e1" font-size="7.5">SEMUA LUBANG = ABU-ABU (GND)</text>
+          <g font-family="monospace" font-size="8.5">
+            <rect x="12" y="50" width="141" height="24" rx="4" fill="#475569"/>
+            <circle cx="24" cy="62" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="36" y="66" fill="#fff" font-weight="bold">1. Dari PSU (-V)</text>
+            <rect x="12" y="84" width="141" height="24" rx="4" fill="#475569"/>
+            <circle cx="24" cy="96" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="36" y="100" fill="#fff" font-weight="bold">2. ESP32 &amp; Stepdown</text>
+            <rect x="12" y="118" width="141" height="24" rx="4" fill="#475569"/>
+            <circle cx="141" cy="130" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="24" y="134" fill="#fff" font-weight="bold">3. Ke Reader GND</text>
+            <rect x="12" y="152" width="141" height="24" rx="4" fill="#475569"/>
+            <circle cx="24" cy="164" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="36" y="168" fill="#fff" font-weight="bold">4. Ke Relay GND</text>
+            <rect x="12" y="186" width="141" height="24" rx="4" fill="#475569"/>
+            <circle cx="141" cy="198" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="24" y="202" fill="#fff" font-weight="bold">5. Ke Lock &amp; Exit</text>
+          </g>
+        </g>
+
+        <!-- KOMPONEN 7: WAGO SPL READER -->
+        <g id="comp-wago-spl-reader" transform="translate(1200, 140)" filter="url(#shadow)">
+          <rect x="0" y="0" width="195" height="225" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+          <rect x="12" y="10" width="171" height="30" rx="5" fill="#0369a1"/>
+          <text x="97" y="25" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="900">WAGO SPL-5 (INLINE)</text>
+          <text x="97" y="36" text-anchor="middle" fill="#bae6fd" font-size="7.5">Sambung Cat6 ↔ Kabel Reader</text>
+          <g font-family="monospace" font-size="8">
+            <rect x="12" y="48" width="171" height="24" rx="4" fill="#d97706"/>
+            <circle cx="22" cy="60" r="4.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="64" text-anchor="middle" fill="#fff" font-weight="bold">Ckl Cat6 ↔ Merah 12V</text>
+            <circle cx="173" cy="60" r="4.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="80" width="171" height="24" rx="4" fill="#475569"/>
+            <circle cx="22" cy="92" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="96" text-anchor="middle" fill="#fff" font-weight="bold">P-Ckl Cat6 ↔ Hitam GND</text>
+            <circle cx="173" cy="92" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="112" width="171" height="24" rx="4" fill="#16a34a"/>
+            <circle cx="22" cy="124" r="4.5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="128" text-anchor="middle" fill="#fff" font-weight="bold">Hijau Cat6 ↔ Hijau D0</text>
+            <circle cx="173" cy="124" r="4.5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="144" width="171" height="24" rx="4" fill="#334155"/>
+            <circle cx="22" cy="156" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="97" y="160" text-anchor="middle" fill="#fff" font-weight="bold">P-Hij Cat6 ↔ Putih D1</text>
+            <circle cx="173" cy="156" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="12" y="176" width="171" height="24" rx="4" fill="#ea580c"/>
+            <circle cx="22" cy="188" r="4.5" fill="#fb923c" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="192" text-anchor="middle" fill="#fff" font-weight="bold">Oranye Cat6 ↔ Kuning Bp</text>
+            <circle cx="173" cy="188" r="4.5" fill="#fb923c" stroke="#fff" stroke-width="1.5"/>
+          </g>
+        </g>
+
+        <!-- WAGO SPL LOCK & LOCK DEVICE & DIODA (DYNAMIC) -->
+        <g id="comp-wago-spl-lock" transform="translate(1200, 440)" filter="url(#shadow)"></g>
+        <g id="comp-diode" filter="url(#shadow)"></g>
+        <g id="comp-emlock" transform="translate(1440, 440)" filter="url(#shadow)"></g>
+
+        <!-- KOMPONEN 8: READER & TOMBOL EXIT -->
+        <g id="comp-reader" transform="translate(1440, 140)" filter="url(#shadow)">
+          <rect x="0" y="0" width="180" height="225" rx="12" fill="#18181b" stroke="#3f3f46" stroke-width="2.5"/>
+          <rect x="15" y="15" width="150" height="38" rx="6" fill="#27272a"/>
+          <text x="90" y="32" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="900">RFID READER</text>
+          <text x="90" y="45" text-anchor="middle" fill="#a1a1aa" font-size="8">Wiegand KR600 / 12V</text>
+          <g font-family="monospace" font-size="9" font-weight="bold">
+            <circle cx="20" cy="75" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><text x="32" y="79" fill="#fde047">Merah (12V)</text>
+            <circle cx="20" cy="105" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/><text x="32" y="109" fill="#cbd5e1">Hitam (GND)</text>
+            <circle cx="20" cy="135" r="5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/><text x="32" y="139" fill="#86efac">Hijau (D0)</text>
+            <circle cx="20" cy="165" r="5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><text x="32" y="169" fill="#f8fafc">Putih (D1)</text>
+            <circle cx="20" cy="195" r="5" fill="#fb923c" stroke="#fff" stroke-width="1.5"/><text x="32" y="199" fill="#fdba74">Kuning (Beep)</text>
+          </g>
+        </g>
+
+        <g id="comp-wago-spl-btn" transform="translate(1200, 140)" filter="url(#shadow)" style="display:none"></g>
+        <g id="comp-btn-luar" transform="translate(1440, 140)" filter="url(#shadow)" style="display:none"></g>
+
+        <g id="comp-exit" transform="translate(1440, 720)" filter="url(#shadow)">
+          <rect x="0" y="0" width="180" height="175" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+          <rect x="105" y="25" width="60" height="70" rx="3" fill="#ea580c"/>
+          <text x="135" y="40" text-anchor="middle" fill="#fff" font-size="6" font-weight="bold">弱电系统</text>
+          <text x="135" y="55" text-anchor="middle" fill="#fff" font-size="5.5">&lt; 24V ONLY</text>
+          <circle cx="135" cy="75" r="8" fill="none" stroke="#fff" stroke-width="1.5"/>
+          <line x1="129" y1="69" x2="141" y2="81" stroke="#fff" stroke-width="1.5"/>
+          <rect x="25" y="25" width="70" height="65" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/>
+          <circle cx="45" cy="45" r="8" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+          <line x1="40" y1="45" x2="50" y2="45" stroke="#000" stroke-width="1.8"/>
+          <line x1="45" y1="40" x2="45" y2="50" stroke="#000" stroke-width="1.8"/>
+          <text x="45" y="70" text-anchor="middle" fill="#be185d" font-size="7.5" font-weight="black">Baut 1</text>
+          <text id="exit-pin-label" x="45" y="80" text-anchor="middle" fill="#db2777" font-size="6.5">(P27)</text>
+          <circle cx="75" cy="45" r="8" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+          <line x1="70" y1="45" x2="80" y2="45" stroke="#000" stroke-width="1.8"/>
+          <line x1="75" y1="40" x2="75" y2="50" stroke="#000" stroke-width="1.8"/>
+          <text x="75" y="70" text-anchor="middle" fill="#475569" font-size="7.5" font-weight="black">Baut 2</text>
+          <text x="75" y="80" text-anchor="middle" fill="#64748b" font-size="6.5">(GND)</text>
+          <text x="90" y="115" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="black">TOMBOL EXIT DALAM</text>
+          <text x="90" y="128" text-anchor="middle" fill="#64748b" font-size="7">2 Baut Kuningan (Bebas Bolak-balik)</text>
+          <rect x="40" y="136" width="100" height="26" rx="6" fill="#10b981" stroke="#059669" stroke-width="1.5"/>
+          <text x="90" y="153" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">EXIT ➔</text>
+        </g>
+
+        <!-- JALUR KABEL (DYNAMIC) -->
+        <g id="wire-group-5v"></g>
+        <g id="hub5v-box" transform="translate(45, 680)" filter="url(#shadow)"></g>
+        <g id="comp-sound" transform="translate(45, 765)" filter="url(#shadow)" style="display:none"></g>
+        <g id="wire-group-3v3"></g>
+        <g id="wire-group-12v">
+          <path d="M 810 886 L 810 202 L 722 202" class="wire" stroke="#f59e0b" stroke-width="4.5" data-title="🟡 12V DC: PSU +V ➔ WAGO PCT-213 (+12V Hub)" data-len="15 – 25 cm" data-type="Kabel Kuning 12V"/>
+          <path d="M 851 234 L 885 234 L 885 695 L 634 695" class="wire" stroke="#f59e0b" stroke-width="4" data-title="🟡 12V DC: WAGO PCT-213 ➔ Stepdown IN+ (12V Input)" data-len="15 – 20 cm" data-type="Kabel Kuning 12V"/>
+          <path d="M 722 266 L 665 266 L 665 488 L 602 488" class="wire" stroke="#f59e0b" stroke-width="4" data-title="🟡 12V DC: WAGO PCT-213 ➔ Relay COM1" data-len="15 – 20 cm" data-type="Kabel Kuning 12V"/>
+          <path d="M 851 234 L 1080 234 L 1080 200 L 1200 200" class="wire" stroke="#f59e0b" stroke-width="4" data-title="🟡 12V DC: WAGO PCT-213 ➔ SPL-5 (Cat6 Coklat: Reader 12V)" data-len="3 – 5 Meter" data-type="Belden Cat6 Coklat"/>
+          <path d="M 1395 200 L 1440 215" class="wire" stroke="#f59e0b" stroke-width="3.5" data-title="🟡 12V DC: SPL-5 ➔ RFID Reader Merah (12V)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>
+        </g>
+        <g id="wire-group-gnd"></g>
+        <g id="wire-group-gpio"></g>
+
+        <!-- LABEL KORIDOR & BADGE JARAK -->
+        <g id="corridor-labels" font-family="monospace" font-size="8" font-weight="bold">
+          <g transform="translate(955, 145)"><rect x="0" y="0" width="190" height="26" rx="5" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.2"/><text x="95" y="17" text-anchor="middle" fill="#c7d2fe">CAT6 #1: 3 – 5 M (READER)</text></g>
+          <g transform="translate(955, 415)"><rect x="0" y="0" width="190" height="26" rx="5" fill="#164e63" stroke="#22d3ee" stroke-width="1.2"/><text id="corr-lock-label" x="95" y="17" text-anchor="middle" fill="#a5f3fc">CAT6 #2: 1.5 – 3 M (MAGNET)</text></g>
+          <g transform="translate(955, 875)"><rect x="0" y="0" width="190" height="26" rx="5" fill="#3b0764" stroke="#c084fc" stroke-width="1.2"/><text x="95" y="17" text-anchor="middle" fill="#f3e8ff">CAT6 #3: 3 – 5 M (EXIT BTN)</text></g>
+        </g>
+
+        <g id="distance-badges" class="badge-dist">
+          <g transform="translate(285, 145)"><rect x="0" y="0" width="140" height="26" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/><text x="70" y="17" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="900">📏 10 – 15 cm Jumper</text></g>
+          <g transform="translate(285, 430)"><rect x="0" y="0" width="140" height="26" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/><text x="70" y="17" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="900">📏 10 – 15 cm Jumper</text></g>
+          <g transform="translate(710, 605)"><rect x="0" y="0" width="165" height="26" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/><text x="82" y="17" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="900">📏 15 – 20 cm Kabel 12V</text></g>
+          <g transform="translate(1360, 95)"><rect x="0" y="0" width="150" height="24" rx="5" fill="#78350f" stroke="#f59e0b" stroke-width="1.2"/><text x="75" y="16" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="900">📏 15 – 20 cm Buntut Alat</text></g>
+          <g transform="translate(1360, 405)"><rect x="0" y="0" width="150" height="24" rx="5" fill="#164e63" stroke="#06b6d4" stroke-width="1.2"/><text x="75" y="16" text-anchor="middle" fill="#a5f3fc" font-size="8.5" font-weight="900">📏 15 – 20 cm Buntut Lock</text></g>
+        </g>
+      </svg>
+
+      <!-- FLOATING TOOLTIP BOX -->
+      <div id="tooltip" class="tooltip-box absolute hidden bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl p-3 shadow-2xl z-50 pointer-events-none">
+        <div id="tt-title" class="font-bold text-sm text-emerald-400">Jalur Kabel</div>
+        <div class="mt-1 space-y-0.5 text-[11px]">
+          <div>Panjang Kabel: <b id="tt-len" class="text-amber-300 font-mono">-</b></div>
+          <div>Jenis: <span id="tt-type" class="text-slate-300">-</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABEL POTONG KABEL RANGKUMAN CEPAT -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <h2 class="text-base font-bold text-white mb-3 flex items-center justify-between flex-wrap gap-2">
+        <span id="table-title" class="flex items-center gap-2">✂️ Panduan Potong Kabel</span>
+        <span class="text-xs text-slate-400 font-normal">Sistem 1 Colokan PLN 12V</span>
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-mono">
+              <th class="p-3">Warna Kabel</th>
+              <th class="p-3">Koneksi Dari ➔ Ke</th>
+              <th class="p-3">Panjang Potongan</th>
+              <th class="p-3">Fungsi &amp; Keterangan Fisik</th>
+            </tr>
+          </thead>
+          <tbody id="cut-table-body" class="divide-y divide-slate-800/60 text-slate-300"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let currentBoard = ['s3', 'psu_only'].includes(params.get('board')) ? params.get('board') : 'cp2102';
+    let currentLock = ['em2', 'em5', 'bolt5'].includes(params.get('lock')) ? params.get('lock') : 'em2';
+    let useReader = params.get('reader') !== '0';
+    let useSound = params.get('sound') === '1';
+    let currentLayer = 'all';
+    let showDist = true;
+
+    const BOARDS = {
+      cp2102: {
+        name: 'Shield DT-Y6593 (ESP32 CP2102)',
+        short: 'ESP32 CP2102 DT-Y6593',
+        p5vLabel: '5V Shield DT-Y6593',
+        pins: { relay: 'P4', d0: 'P18', d1: 'P19', beep: 'P23', exit: 'P27', sensor: 'P33', sound: 'P32' },
+        subtitle: 'Posisi pin 100% sesuai board fisik: <b class="text-rose-400">5V di pojok kiri bawah</b>, <b class="text-pink-400">P27 di kiri tengah</b>, <b class="text-purple-400">P4, P18, P19, P23 di kanan</b>'
+      },
+      s3: {
+        name: 'ESP32-S3 DevKitC-1 (44-Pin USB-C)',
+        short: 'ESP32-S3 44-Pin USB-C',
+        p5vLabel: 'Pin 5V IN ESP32-S3',
+        pins: { relay: 'IO4', d0: 'IO5', d1: 'IO6', beep: 'IO7', exit: 'IO15', sensor: 'IO17', sound: 'IO18' },
+        subtitle: 'Posisi pin 100% sesuai ESP32-S3 DevKitC-1: <b class="text-rose-400">5V IN di kiri bawah</b>, <b class="text-purple-400">IO4, IO5, IO6, IO7, IO15, IO17 berurutan di header kiri</b> (pin 19/20 USB Native tidak dipakai)'
+      },
+      psu_only: {
+        name: 'PSU Power Supply Control 12V 3A (Tanpa Controller)',
+        short: 'PSU Control 12V 3A (Standalone)',
+        p5vLabel: '-',
+        pins: { relay: 'NC', d0: '-', d1: '-', beep: '-', exit: 'PUSH', sensor: '-' },
+        subtitle: 'Mode <b>Tanpa Controller (No ESP32)</b>: Cukup pakai terminal <b class="text-cyan-400">NC</b> &amp; <b class="text-slate-300">GND</b> ke Magnet/Bolt, serta <b class="text-pink-400">PUSH</b> &amp; <b class="text-slate-300">GND</b> ke Tombol Dalam &amp; Luar (paralel). Timer 0–10 detik diatur dari potensio biru di dalam PSU.'
+      }
+    };
+
+    const LOCKS = {
+      em2: { name: 'EM Lock 280kg (2 Kabel)', short: 'EM Lock 2 Kabel', hasSensor: false },
+      em5: { name: 'EM Lock 280kg (5 Kabel + Sensor)', short: 'EM Lock 5 Kabel', hasSensor: true },
+      bolt5: { name: 'Drop Bolt Lock 12V (5 Kabel + Sensor)', short: 'Drop Bolt 5 Kabel', hasSensor: true }
+    };
+
+    function setBoard(b) {
+      currentBoard = ['s3', 'psu_only'].includes(b) ? b : 'cp2102';
+      renderAll();
+    }
+
+    function setLock(l) {
+      currentLock = ['em2', 'em5', 'bolt5'].includes(l) ? l : 'em2';
+      renderAll();
+    }
+
+    function setReader(flag) {
+      useReader = !!flag;
+      renderAll();
+    }
+
+    function toggleSound() {
+      useSound = !useSound;
+      renderAll();
+    }
+
+    function renderBoardSvg(b, hasSensor) {
+      if (b === 'psu_only') {
+        return `
+          <rect x="0" y="10" width="380" height="360" rx="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/>
+          <rect x="115" y="-6" width="150" height="16" rx="4" fill="#cbd5e1" stroke="#94a3b8"/>
+          <rect x="115" y="370" width="150" height="16" rx="4" fill="#cbd5e1" stroke="#94a3b8"/>
+          <text x="30" y="75" fill="#1d4ed8" font-size="18" font-weight="900">Power Supply Control</text>
+          <text x="30" y="108" fill="#1e3a8a" font-size="11" font-weight="bold">Input: AC100-240V 50-60Hz</text>
+          <text x="30" y="130" fill="#1e3a8a" font-size="11" font-weight="bold">Output: DC12V (Standalone)</text>
+          <text x="30" y="152" fill="#1e3a8a" font-size="11" font-weight="bold">Timer: 0-10S (Potensio Dalam)</text>
+          <text x="30" y="174" fill="#1e3a8a" font-size="11" font-weight="bold">Momentary current: 3A</text>
+          <rect x="30" y="205" width="210" height="135" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+          <text x="42" y="226" fill="#38bdf8" font-size="10" font-weight="900">📌 ATURAN PAKAI TANPA CONTROLLER:</text>
+          <text x="42" y="245" fill="#e2e8f0" font-size="9" font-family="monospace">• Lock (+) ➔ NC | Lock (-) ➔ GND</text>
+          <text x="42" y="263" fill="#f472b6" font-size="9" font-family="monospace">• Tombol Dalam &amp; Luar PARALEL</text>
+          <text x="42" y="280" fill="#f472b6" font-size="9" font-family="monospace">  ke pin PUSH dan GND</text>
+          <text x="42" y="298" fill="#fde047" font-size="8.5" font-family="monospace">• CONTROL-, CONTROL+, NO: Abaikan</text>
+          <text x="42" y="316" fill="#a7f3d0" font-size="8.5" font-family="monospace">• Setel timer buka di baut biru</text>
+          <text x="42" y="330" fill="#a7f3d0" font-size="8.5" font-family="monospace">  di dalam box PSU (misal 3-5 detik)</text>
+          <rect x="366" y="45" width="32" height="295" rx="4" fill="#15803d" stroke="#22c55e" stroke-width="2"/>
+          <g font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="end">
+            <circle cx="382" cy="70" r="5" fill="#334155" stroke="#64748b"/><text x="358" y="74" fill="#64748b">CONTROL-</text>
+            <circle cx="382" cy="105" r="5" fill="#334155" stroke="#64748b"/><text x="358" y="109" fill="#64748b">CONTROL+</text>
+            <circle cx="382" cy="140" r="6.5" fill="#ec4899" stroke="#fff" stroke-width="2"/><text x="358" y="144" fill="#be185d" font-size="10.5">PUSH</text>
+            <circle cx="382" cy="175" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.2" opacity="0.5"/><text x="358" y="179" fill="#64748b">DC12V</text>
+            <circle cx="382" cy="210" r="6" fill="#64748b" stroke="#fff" stroke-width="2"/><text x="358" y="214" fill="#0f172a" font-size="10">GND (Btn)</text>
+            <circle cx="382" cy="245" r="5" fill="#334155" stroke="#64748b"/><text x="358" y="249" fill="#64748b">NO</text>
+            <circle cx="382" cy="280" r="6.5" fill="#06b6d4" stroke="#fff" stroke-width="2"/><text x="358" y="284" fill="#0e7490" font-size="10.5">NC (+12V)</text>
+            <circle cx="382" cy="315" r="6" fill="#64748b" stroke="#fff" stroke-width="2"/><text x="358" y="319" fill="#0f172a" font-size="10">GND (Lock)</text>
+          </g>
+          <g transform="translate(520, 75)">
+            <rect x="0" y="0" width="190" height="165" rx="10" fill="#1e293b" stroke="#ec4899" stroke-width="2"/>
+            <rect x="10" y="10" width="170" height="28" rx="5" fill="#831843"/>
+            <text x="95" y="24" text-anchor="middle" fill="#fbcfe8" font-size="9.5" font-weight="900">WAGO PCT-213 (PARALEL)</text>
+            <text x="95" y="34" text-anchor="middle" fill="#f9a8d4" font-size="7">Gabung Tombol Dalam &amp; Luar</text>
+            <rect x="12" y="48" width="166" height="46" rx="5" fill="#334155" stroke="#ec4899"/>
+            <text x="95" y="64" text-anchor="middle" fill="#f472b6" font-size="8.5" font-weight="bold">WAGO #1: JALUR PUSH</text>
+            <text x="95" y="78" text-anchor="middle" fill="#e2e8f0" font-size="7.5" font-family="monospace">PSU PUSH + Btn Dalam + Btn Luar</text>
+            <circle cx="16" cy="70" r="5" fill="#ec4899" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="174" cy="70" r="5" fill="#ec4899" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="106" width="166" height="46" rx="5" fill="#334155" stroke="#94a3b8"/>
+            <text x="95" y="122" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="bold">WAGO #2: JALUR GND</text>
+            <text x="95" y="136" text-anchor="middle" fill="#e2e8f0" font-size="7.5" font-family="monospace">PSU GND + Btn Dalam + Btn Luar</text>
+            <circle cx="16" cy="128" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="174" cy="128" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+          </g>`;
+      }
+      if (b === 'cp2102') {
+        const p33Fill = hasSensor ? '#2dd4bf' : '#0f172a';
+        const p33Stroke = hasSensor ? ' stroke="#fff" stroke-width="2"' : '';
+        const p33TxtFill = hasSensor ? '#5eead4' : '#475569';
+        const p33Txt = hasSensor ? 'P33 (Sensor)' : 'P33';
+        return `
+          <rect x="0" y="0" width="230" height="490" rx="14" fill="#090d16" stroke="#27272a" stroke-width="2.5"/>
+          <text x="215" y="475" text-anchor="end" fill="#52525b" font-size="7.5" font-family="monospace" font-weight="bold">DT-Y6593</text>
+          <rect x="55" y="60" width="120" height="260" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+          <rect x="65" y="120" width="100" height="110" rx="5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="115" y="165" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">WiFi ESP-32</text>
+          <text x="115" y="180" text-anchor="middle" fill="#334155" font-size="8" font-weight="bold">CP2102 30/38P</text>
+          <text x="115" y="195" text-anchor="middle" fill="#475569" font-size="7.5">2.4GHz 802.11 b/g/n</text>
+          <rect x="75" y="70" width="80" height="35" rx="3" fill="#0f172a"/>
+          <path d="M 82 98 L 82 78 L 92 78 L 92 98 L 102 98 L 102 78 L 112 78 L 112 98 L 122 98 L 122 78 L 132 98 L 132 78 L 142 78" fill="none" stroke="#d97706" stroke-width="2"/>
+          <rect x="90" y="305" width="50" height="20" rx="4" fill="#a1a1aa" stroke="#71717a" stroke-width="1.5"/>
+          <rect x="10" y="35" width="28" height="430" rx="4" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+          <rect x="192" y="35" width="28" height="430" rx="4" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+          <text x="115" y="30" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="900">SHIELD DT-Y6593</text>
+          <g font-family="monospace" font-size="8.5" font-weight="bold">
+            <circle cx="24" cy="50" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/><text x="43" y="53" fill="#7dd3fc">3V3</text>
+            <circle cx="24" cy="72" r="4" fill="#0f172a"/><text x="43" y="75" fill="#475569">EN</text>
+            <circle cx="24" cy="94" r="4" fill="#0f172a"/><text x="43" y="97" fill="#475569">SVP</text>
+            <circle cx="24" cy="116" r="4" fill="#0f172a"/><text x="43" y="119" fill="#475569">SVN</text>
+            <circle cx="24" cy="138" r="4" fill="#0f172a"/><text x="43" y="141" fill="#475569">P34</text>
+            <circle cx="24" cy="160" r="4" fill="#0f172a"/><text x="43" y="163" fill="#475569">P35</text>
+            <circle cx="24" cy="182" r="${useSound ? 5.5 : 4}" fill="${useSound ? '#84cc16' : '#0f172a'}"${useSound ? ' stroke="#fff" stroke-width="2"' : ''}/><text x="43" y="185" fill="${useSound ? '#bef264' : '#475569'}"${useSound ? ' font-size="9.5"' : ''}>${useSound ? 'P32 (Sound)' : 'P32'}</text>
+            <circle cx="24" cy="204" r="${hasSensor ? 5.5 : 4}" fill="${p33Fill}"${p33Stroke}/><text x="43" y="207" fill="${p33TxtFill}"${hasSensor ? ' font-size="9.5"' : ''}>${p33Txt}</text>
+            <circle cx="24" cy="226" r="4" fill="#0f172a"/><text x="43" y="229" fill="#475569">P25</text>
+            <circle cx="24" cy="248" r="4" fill="#0f172a"/><text x="43" y="251" fill="#475569">P26</text>
+            <circle cx="24" cy="270" r="6" fill="#ec4899" stroke="#fff" stroke-width="2"/><text x="43" y="274" fill="#f472b6" font-size="10">P27 (Exit)</text>
+            <circle cx="24" cy="292" r="4" fill="#0f172a"/><text x="43" y="295" fill="#475569">P14</text>
+            <circle cx="24" cy="314" r="4" fill="#0f172a"/><text x="43" y="317" fill="#475569">P12</text>
+            <circle cx="24" cy="336" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/><text x="43" y="340" fill="#cbd5e1">GND</text>
+            <circle cx="24" cy="358" r="4" fill="#0f172a"/><text x="43" y="361" fill="#475569">P13</text>
+            <circle cx="24" cy="380" r="4" fill="#0f172a"/><text x="43" y="383" fill="#475569">SD2</text>
+            <circle cx="24" cy="402" r="4" fill="#0f172a"/><text x="43" y="405" fill="#475569">SD3</text>
+            <circle cx="24" cy="424" r="4" fill="#0f172a"/><text x="43" y="427" fill="#475569">CMD</text>
+            <circle cx="24" cy="448" r="7.5" fill="#ef4444" stroke="#fef08a" stroke-width="2.5"/><text x="43" y="452" fill="#fca5a5" font-size="11" font-weight="black">5V (HUB 3-WAY)</text>
+          </g>
+          <g font-family="monospace" font-size="8.5" font-weight="bold" text-anchor="end">
+            <circle cx="206" cy="50" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/><text x="187" y="54" fill="#cbd5e1">GND</text>
+            <circle cx="206" cy="72" r="5.5" fill="#fb923c" stroke="#fff" stroke-width="1.5"/><text x="187" y="76" fill="#fdba74" font-size="9.5">P23 (Beep)</text>
+            <circle cx="206" cy="94" r="4" fill="#0f172a"/><text x="187" y="97" fill="#475569">P22</text>
+            <circle cx="206" cy="116" r="4" fill="#0f172a"/><text x="187" y="119" fill="#475569">TX</text>
+            <circle cx="206" cy="138" r="4" fill="#0f172a"/><text x="187" y="141" fill="#475569">RX</text>
+            <circle cx="206" cy="160" r="4" fill="#0f172a"/><text x="187" y="163" fill="#475569">P21</text>
+            <circle cx="206" cy="182" r="4" fill="#0f172a"/><text x="187" y="185" fill="#475569">GND</text>
+            <circle cx="206" cy="204" r="5.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/><text x="187" y="208" fill="#f8fafc" font-size="9.5">P19 (D1)</text>
+            <circle cx="206" cy="226" r="5.5" fill="#22c55e" stroke="#fff" stroke-width="2"/><text x="187" y="230" fill="#86efac" font-size="9.5">P18 (D0)</text>
+            <circle cx="206" cy="248" r="4" fill="#0f172a"/><text x="187" y="251" fill="#475569">P5</text>
+            <circle cx="206" cy="270" r="4" fill="#0f172a"/><text x="187" y="273" fill="#475569">P17</text>
+            <circle cx="206" cy="292" r="4" fill="#0f172a"/><text x="187" y="295" fill="#475569">P16</text>
+            <circle cx="206" cy="314" r="6" fill="#a855f7" stroke="#fff" stroke-width="2"/><text x="187" y="318" fill="#d8b4fe" font-size="10">P4 (Relay)</text>
+            <circle cx="206" cy="336" r="4" fill="#0f172a"/><text x="187" y="339" fill="#475569">P0</text>
+            <circle cx="206" cy="358" r="4" fill="#0f172a"/><text x="187" y="361" fill="#475569">P2</text>
+            <circle cx="206" cy="380" r="4" fill="#0f172a"/><text x="187" y="383" fill="#475569">P15</text>
+            <circle cx="206" cy="402" r="4" fill="#0f172a"/><text x="187" y="405" fill="#475569">SD1</text>
+            <circle cx="206" cy="424" r="4" fill="#0f172a"/><text x="187" y="427" fill="#475569">SD0</text>
+            <circle cx="206" cy="448" r="4" fill="#0f172a"/><text x="187" y="451" fill="#475569">CLK</text>
+          </g>`;
+      }
+
+      // ESP32-S3 DevKitC-1 (44-Pin USB-C + Expansion)
+      const s3Left = [
+        ['3V3', '#38bdf8', '#7dd3fc', 5, true],
+        ['3V3', '#0f172a', '#475569', 4, false],
+        ['RST', '#0f172a', '#475569', 4, false],
+        ['IO4 (Relay)', '#a855f7', '#d8b4fe', 6, true],
+        ['IO5 (D0)', '#22c55e', '#86efac', 5.5, true],
+        ['IO6 (D1)', '#f8fafc', '#f8fafc', 5.5, true],
+        ['IO7 (Beep)', '#fb923c', '#fdba74', 5.5, true],
+        ['IO15 (Exit)', '#ec4899', '#f472b6', 6, true],
+        ['IO16', '#0f172a', '#475569', 4, false],
+        [hasSensor ? 'IO17 (Sensor)' : 'IO17', hasSensor ? '#2dd4bf' : '#0f172a', hasSensor ? '#5eead4' : '#475569', hasSensor ? 5.5 : 4, hasSensor],
+        [useSound ? 'IO18 (Sound)' : 'IO18', useSound ? '#84cc16' : '#0f172a', useSound ? '#bef264' : '#475569', useSound ? 5.5 : 4, useSound],
+        ['IO8', '#0f172a', '#475569', 4, false],
+        ['IO3', '#0f172a', '#475569', 4, false],
+        ['IO46', '#0f172a', '#475569', 4, false],
+        ['IO9', '#0f172a', '#475569', 4, false],
+        ['IO10', '#0f172a', '#475569', 4, false],
+        ['IO11', '#0f172a', '#475569', 4, false],
+        ['IO12', '#0f172a', '#475569', 4, false],
+        ['IO13', '#0f172a', '#475569', 4, false],
+        ['IO14', '#0f172a', '#475569', 4, false],
+        ['5V IN (HUB)', '#ef4444', '#fca5a5', 7.5, true],
+        ['GND', '#64748b', '#cbd5e1', 5, true]
+      ];
+      const s3Right = [
+        ['GND', '#64748b', '#cbd5e1', 5, true],
+        ['TX', '#0f172a', '#475569', 4, false],
+        ['RX', '#0f172a', '#475569', 4, false],
+        ['IO1', '#0f172a', '#475569', 4, false],
+        ['IO2', '#0f172a', '#475569', 4, false],
+        ['IO42', '#0f172a', '#475569', 4, false],
+        ['IO41', '#0f172a', '#475569', 4, false],
+        ['IO40', '#0f172a', '#475569', 4, false],
+        ['IO39', '#0f172a', '#475569', 4, false],
+        ['IO38', '#0f172a', '#475569', 4, false],
+        ['IO37', '#0f172a', '#475569', 4, false],
+        ['IO36', '#0f172a', '#475569', 4, false],
+        ['IO35', '#0f172a', '#475569', 4, false],
+        ['IO0', '#0f172a', '#475569', 4, false],
+        ['IO45', '#0f172a', '#475569', 4, false],
+        ['IO48', '#0f172a', '#475569', 4, false],
+        ['IO47', '#0f172a', '#475569', 4, false],
+        ['IO21', '#0f172a', '#475569', 4, false],
+        ['IO20(USB)', '#0f172a', '#64748b', 4, false],
+        ['IO19(USB)', '#0f172a', '#64748b', 4, false],
+        ['GND', '#0f172a', '#475569', 4, false],
+        ['GND', '#0f172a', '#475569', 4, false]
+      ];
+      const leftSvg = s3Left.map((p, idx) => {
+        const y = 50 + idx * 20;
+        const stroke = p[4] ? ` stroke="${p[0].includes('5V') ? '#fef08a' : p[0].includes('D1') ? '#38bdf8' : '#fff'}" stroke-width="${p[0].includes('5V') ? 2.5 : 1.8}"` : '';
+        return `<circle cx="24" cy="${y}" r="${p[3]}" fill="${p[1]}"${stroke}/><text x="40" y="${y + 3}" fill="${p[2]}" font-size="${p[4] ? 9 : 8}">${p[0]}</text>`;
+      }).join('');
+      const rightSvg = s3Right.map((p, idx) => {
+        const y = 50 + idx * 20;
+        const stroke = p[4] ? ' stroke="#fff" stroke-width="1.5"' : '';
+        return `<circle cx="206" cy="${y}" r="${p[3]}" fill="${p[1]}"${stroke}/><text x="190" y="${y + 3}" fill="${p[2]}" font-size="8">${p[0]}</text>`;
+      }).join('');
+
+      return `
+        <rect x="0" y="0" width="230" height="495" rx="14" fill="#090d16" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="115" y="28" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="900">ESP32-S3 DevKitC-1 (44P)</text>
+        <rect x="60" y="55" width="110" height="225" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+        <rect x="68" y="105" width="94" height="105" rx="5" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="115" y="148" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">ESP32-S3</text>
+        <text x="115" y="163" text-anchor="middle" fill="#334155" font-size="8" font-weight="bold">WROOM-1 N8R2</text>
+        <text x="115" y="178" text-anchor="middle" fill="#475569" font-size="7">Dual USB-C · 44-Pin</text>
+        <rect x="75" y="65" width="80" height="30" rx="3" fill="#0f172a"/>
+        <path d="M 85 88 L 85 72 L 95 72 L 95 88 L 105 88 L 105 72 L 115 72 L 115 88 L 125 88 L 125 72 L 135 72" fill="none" stroke="#d97706" stroke-width="2"/>
+        <rect x="72" y="458" width="34" height="24" rx="4" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="89" y="473" text-anchor="middle" fill="#0f172a" font-size="6.5" font-weight="black">USB</text>
+        <rect x="124" y="458" width="34" height="24" rx="4" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="141" y="473" text-anchor="middle" fill="#0f172a" font-size="6.5" font-weight="black">UART</text>
+        <rect x="10" y="36" width="28" height="446" rx="4" fill="#0369a1" stroke="#0ea5e9" stroke-width="1.5"/>
+        <rect x="192" y="36" width="28" height="446" rx="4" fill="#0369a1" stroke="#0ea5e9" stroke-width="1.5"/>
+        <g font-family="monospace" font-weight="bold">${leftSvg}</g>
+        <g font-family="monospace" font-weight="bold" text-anchor="end">${rightSvg}</g>`;
+    }
+
+    function renderLockZone(l, isPsuOnly) {
+      const spl = document.getElementById('comp-wago-spl-lock');
+      const lockEl = document.getElementById('comp-emlock');
+      const diodeEl = document.getElementById('comp-diode');
+
+      if (l === 'em2' || isPsuOnly) {
+        const is5w = l !== 'em2';
+        const isBolt = l === 'bolt5';
+        const lockTitle = isBolt ? '🔩 DROP BOLT 12V' : '🧲 EM LOCK 280KG';
+        const lockSub = is5w ? '5 Kabel (Pakai 2 Daya, 3 Sensor Isolasi)' : '2 Kabel · Fail-Safe (NC)';
+        spl.innerHTML = `
+          <rect x="0" y="0" width="195" height="130" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2.5"/>
+          <rect x="12" y="10" width="171" height="30" rx="5" fill="#0e7490"/>
+          <text x="97" y="25" text-anchor="middle" fill="#cffafe" font-size="10.5" font-weight="900">WAGO SPL-2 (INLINE)</text>
+          <text x="97" y="36" text-anchor="middle" fill="#a5f3fc" font-size="7.5">Sambung Cat6 ↔ Kabel Lock</text>
+          <g font-family="monospace" font-size="8">
+            <rect x="12" y="48" width="171" height="26" rx="4" fill="#0891b2"/>
+            <circle cx="22" cy="61" r="5" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="65" text-anchor="middle" fill="#fff" font-weight="bold">Biru(2x) Cat6 ↔ Merah (+)</text>
+            <circle cx="173" cy="61" r="5" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="84" width="171" height="26" rx="4" fill="#475569"/>
+            <circle cx="22" cy="97" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="101" text-anchor="middle" fill="#fff" font-weight="bold">Ckl(2x) Cat6 ↔ Hitam (-)</text>
+            <circle cx="173" cy="97" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+          </g>`;
+        lockEl.innerHTML = `
+          <rect x="0" y="0" width="180" height="${is5w ? 175 : 130}" rx="8" fill="#475569" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="15" y="15" width="150" height="35" rx="5" fill="#1e293b"/>
+          <text x="90" y="32" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="900">${lockTitle}</text>
+          <text x="90" y="44" text-anchor="middle" fill="#94a3b8" font-size="7">${lockSub}</text>
+          <g font-family="monospace" font-size="9" font-weight="bold">
+            <circle cx="20" cy="75" r="5" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/><text x="32" y="79" fill="#a5f3fc">Merah (+12V)</text>
+            <circle cx="20" cy="105" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/><text x="32" y="109" fill="#cbd5e1">Hitam (GND)</text>
+            ${is5w ? '<text x="20" y="140" fill="#fca5a5" font-size="7.5">Putih/Biru/Kuning (Sensor):</text><text x="20" y="154" fill="#94a3b8" font-size="7.5">Isolasi (No Controller)</text>' : ''}
+          </g>`;
+        diodeEl.innerHTML = `
+          <path d="M 1373 501 L 1418 501 L 1418 510" fill="none" stroke="#e2e8f0" stroke-width="2.5"/>
+          <rect x="1410" y="510" width="16" height="22" rx="2" fill="#090d16" stroke="#475569" stroke-width="1.2"/>
+          <rect x="1410" y="512" width="16" height="5" fill="#f8fafc"/>
+          <path d="M 1418 532 L 1418 537 L 1373 537" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+          <g transform="translate(1200, 585)">
+            <rect x="0" y="0" width="230" height="70" rx="8" fill="#1e1b4b" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="10" y="16" fill="#fde047" font-size="9" font-weight="900">🛡️ DIODA 1N4007 DI WAGO SPL-2</text>
+            <text x="10" y="30" fill="#f8fafc" font-size="8" font-family="monospace">• Gelang PUTIH ➔ Plintir ke Merah (+12V)</text>
+            <text x="10" y="43" fill="#cbd5e1" font-size="8" font-family="monospace">• Polos HITAM  ➔ Plintir ke Hitam (GND)</text>
+            <text x="10" y="59" fill="#fca5a5" font-size="7.5" font-weight="bold">⚠️ Jangan terbalik (bisa korslet 12V!)</text>
+          </g>`;
+      } else {
+        const isBolt = l === 'bolt5';
+        const lockTitle = isBolt ? '🔩 DROP BOLT 12V' : '🧲 EM LOCK 5 KABEL';
+        const lockSub = isBolt ? '5 Kabel · Delay 0/3s · NC1' : '5 Kabel + Sensor Pintu';
+        spl.innerHTML = `
+          <rect x="0" y="0" width="195" height="196" rx="10" fill="#1e293b" stroke="#2dd4bf" stroke-width="2.5"/>
+          <rect x="12" y="10" width="171" height="30" rx="5" fill="#0e7490"/>
+          <text x="97" y="25" text-anchor="middle" fill="#cffafe" font-size="10.5" font-weight="900">WAGO SPL-4 (INLINE)</text>
+          <text x="97" y="36" text-anchor="middle" fill="#a5f3fc" font-size="7.5">Daya 12V + Sensor Status Lock</text>
+          <g font-family="monospace" font-size="7.8">
+            <rect x="12" y="48" width="171" height="24" rx="4" fill="#0891b2"/>
+            <circle cx="22" cy="60" r="4.5" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="64" text-anchor="middle" fill="#fff" font-weight="bold">Biru(2x) ↔ Merah (+12V)</text>
+            <circle cx="173" cy="60" r="4.5" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="82" width="171" height="24" rx="4" fill="#475569"/>
+            <circle cx="22" cy="94" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="98" text-anchor="middle" fill="#fff" font-weight="bold">Ckl(2x) ↔ Hitam (GND)</text>
+            <circle cx="173" cy="94" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="116" width="171" height="24" rx="4" fill="#334155"/>
+            <circle cx="22" cy="128" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="132" text-anchor="middle" fill="#e2e8f0" font-weight="bold">P-Orn ↔ Putih (COM/GND)</text>
+            <circle cx="173" cy="128" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="150" width="171" height="24" rx="4" fill="#0f766e"/>
+            <circle cx="22" cy="162" r="4.5" fill="#2dd4bf" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="166" text-anchor="middle" fill="#fff" font-weight="bold">Oranye ↔ Biru (NO Sensor)</text>
+            <circle cx="173" cy="162" r="4.5" fill="#2dd4bf" stroke="#fff" stroke-width="1.5"/>
+          </g>`;
+        lockEl.innerHTML = `
+          <rect x="0" y="0" width="180" height="210" rx="8" fill="#475569" stroke="${isBolt ? '#2dd4bf' : '#64748b'}" stroke-width="2.5"/>
+          <rect x="15" y="12" width="150" height="35" rx="5" fill="#1e293b"/>
+          <text x="90" y="29" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="900">${lockTitle}</text>
+          <text x="90" y="41" text-anchor="middle" fill="#5eead4" font-size="7.5">${lockSub}</text>
+          <g font-family="monospace" font-size="8.5" font-weight="bold">
+            <circle cx="20" cy="65" r="5" fill="#06b6d4" stroke="#fff" stroke-width="1.5"/><text x="32" y="69" fill="#a5f3fc">Merah (+12V)</text>
+            <circle cx="20" cy="95" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/><text x="32" y="99" fill="#cbd5e1">Hitam (GND)</text>
+            <circle cx="20" cy="125" r="5" fill="#94a3b8" stroke="#fff" stroke-width="1.5"/><text x="32" y="129" fill="#e2e8f0">Putih (COM ➔ GND)</text>
+            <circle cx="20" cy="155" r="5" fill="#2dd4bf" stroke="#fff" stroke-width="1.5"/><text x="32" y="159" fill="#5eead4">Biru (NO ➔ Sensor)</text>
+            <circle cx="20" cy="185" r="4" fill="#0f172a" stroke="#64748b"/><text x="32" y="189" fill="#94a3b8">Kuning (NC Isolasi)</text>
+          </g>`;
+        diodeEl.innerHTML = `
+          <path d="M 1373 500 L 1418 500 L 1418 508" fill="none" stroke="#e2e8f0" stroke-width="2.5"/>
+          <rect x="1410" y="508" width="16" height="20" rx="2" fill="#090d16" stroke="#475569" stroke-width="1.2"/>
+          <rect x="1410" y="510" width="16" height="4.5" fill="#f8fafc"/>
+          <path d="M 1418 528 L 1418 534 L 1373 534" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+          <g transform="translate(1200, 646)">
+            <rect x="0" y="0" width="230" height="62" rx="8" fill="#1e1b4b" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="10" y="15" fill="#fde047" font-size="8.5" font-weight="900">🛡️ DIODA 1N4007 + SENSOR PINTU</text>
+            <text x="10" y="29" fill="#f8fafc" font-size="7.5" font-family="monospace">• Putih ➔ Merah (+12V) | Hitam ➔ GND</text>
+            <text x="10" y="42" fill="#5eead4" font-size="7.5" font-family="monospace">• Sensor NO ➔ Pin ${BOARDS[currentBoard].pins.sensor} (INPUT_PULLUP)</text>
+            <text x="10" y="55" fill="#fca5a5" font-size="7" font-weight="bold">⚠️ Kabel NC (Kuning/Coklat) diisolasi saja</text>
+          </g>`;
+      }
+    }
+
+    function renderWires(b, l) {
+      if (b === 'psu_only') {
+        document.getElementById('wire-group-5v').innerHTML = '';
+        document.getElementById('hub5v-box').innerHTML = '';
+        document.getElementById('wire-group-3v3').innerHTML = '';
+        document.getElementById('wire-group-12v').innerHTML = '';
+        document.getElementById('wire-group-gnd').innerHTML = `
+          <path d="M 442 495 L 880 495 L 880 537 L 1200 537" class="wire" stroke="#64748b" stroke-width="4.5" data-title="⚫ GND Lock: PSU Terminal GND ➔ SPL-2 (Cat6 Coklat 2x)" data-len="1.5 – 3 Meter" data-type="Belden Cat6 Coklat 2x"/>
+          <path d="M 1395 537 L 1440 545" class="wire" stroke="#64748b" stroke-width="3.5" data-title="⚫ GND Lock: SPL-2 ➔ Lock Hitam (-)" data-len="15 – 20 cm" data-type="Buntut Lock"/>
+          <path d="M 442 390 L 580 390 L 580 383 L 596 383" class="wire" stroke="#64748b" stroke-width="4" data-title="⚫ GND Tombol: PSU GND (Btn) ➔ WAGO #2 Paralel" data-len="10 – 15 cm" data-type="Kabel Abu-abu"/>
+          <path d="M 754 383 L 1060 383 L 1060 232 L 1200 232" class="wire" stroke="#64748b" stroke-width="3.5" data-title="⚫ GND Tombol Luar: WAGO #2 ➔ SPL-2 Luar (Cat6 Pth-Biru)" data-len="3 – 5 Meter" data-type="Belden Cat6 Pth-Biru"/>
+          <path d="M 1395 232 L 1515 232 L 1515 185" class="wire" stroke="#64748b" stroke-width="3.5" data-title="⚫ GND Tombol Luar: SPL-2 Luar ➔ Tombol Luar Baut 2" data-len="15 – 20 cm" data-type="Kabel Tombol"/>
+          <path d="M 754 383 L 850 383 L 850 935 L 1515 935 L 1515 765" class="wire" stroke="#64748b" stroke-width="3.5" stroke-dasharray="6,4" data-title="⚫ GND Tombol Dalam: WAGO #2 ➔ Tombol Exit Baut 2" data-len="3 – 5 Meter" data-type="Belden Cat6 Pth-Biru"/>`;
+        document.getElementById('wire-group-gpio').innerHTML = `
+          <path d="M 442 460 L 895 460 L 895 501 L 1200 501" class="wire" stroke="#06b6d4" stroke-width="4.5" data-title="🔷 TOSKA +12V: PSU Terminal NC ➔ SPL-2 (Cat6 Biru 2x)" data-len="1.5 – 3 Meter" data-type="Belden Cat6 Biru 2x"/>
+          <path d="M 1395 501 L 1440 515" class="wire" stroke="#06b6d4" stroke-width="4" data-title="🔷 TOSKA +12V: SPL-2 ➔ Lock Merah (+12V)" data-len="15 – 20 cm" data-type="Buntut Lock"/>
+          <path d="M 442 320 L 580 320 L 580 325 L 596 325" class="wire" stroke="#ec4899" stroke-width="4" data-title="🌸 PUSH: PSU Terminal PUSH ➔ WAGO #1 Paralel" data-len="10 – 15 cm" data-type="Kabel Pink"/>
+          <path d="M 754 325 L 1040 325 L 1040 200 L 1200 200" class="wire" stroke="#ec4899" stroke-width="4" data-title="🌸 PUSH Tombol Luar: WAGO #1 ➔ SPL-2 Luar (Cat6 Biru)" data-len="3 – 5 Meter" data-type="Belden Cat6 Biru"/>
+          <path d="M 1395 200 L 1485 200 L 1485 185" class="wire" stroke="#ec4899" stroke-width="3.5" data-title="🌸 PUSH Tombol Luar: SPL-2 Luar ➔ Tombol Luar Baut 1" data-len="15 – 20 cm" data-type="Kabel Tombol"/>
+          <path d="M 754 325 L 830 325 L 830 960 L 1485 960 L 1485 765" class="wire" stroke="#ec4899" stroke-width="4" data-title="🌸 PUSH Tombol Dalam: WAGO #1 ➔ Tombol Exit Baut 1" data-len="3 – 5 Meter" data-type="Belden Cat6 Biru"/>`;
+        return;
+      }
+
+      const hasSensor = LOCKS[l].hasSensor;
+      const isS3 = b === 's3';
+      const bp = BOARDS[b];
+
+      // 5V & 3.3V & Hub Box
+      const y5v = isS3 ? 630 : 628;
+      const shifter5vWire = useReader ? `<path d="M 84 ${y5v} L 50 ${y5v} L 50 85 L 604 85 L 604 195" class="wire" stroke="#ef4444" stroke-width="4" data-title="🔴 5V Keluar: ${bp.p5vLabel} ➔ Level Shifter HV" data-len="15 – 20 cm" data-type="Kabel Biru-Putih / Merah"/>` : '';
+      document.getElementById('wire-group-5v').innerHTML = `
+        <path d="M 446 700 L 84 700 L 84 ${y5v}" class="wire" stroke="#ef4444" stroke-width="4.5" data-title="🔴 5V Masuk: Stepdown OUT+ (5.0V) ➔ ${bp.p5vLabel}" data-len="10 – 15 cm" data-type="Kabel Biru-Putih / Merah"/>
+        <path d="M 84 ${y5v} L 310 ${y5v} L 310 465 L 464 465" class="wire" stroke="#ef4444" stroke-width="4" data-title="🔴 5V Keluar: ${bp.p5vLabel} ➔ Modul Relay DC+ (VCC)" data-len="10 – 15 cm" data-type="Kabel Biru-Putih / Merah"/>
+        ${shifter5vWire}
+        <circle cx="84" cy="${y5v}" r="8" fill="#ef4444" stroke="#fef08a" stroke-width="2.5" />
+        <circle cx="84" cy="${y5v}" r="14" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.8"/>`;
+
+      document.getElementById('hub5v-box').innerHTML = `
+        <rect x="0" y="0" width="285" height="64" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.8"/>
+        <text x="12" y="18" fill="#fca5a5" font-size="10.5" font-weight="900">⚡ HUB 5V FISIK (${useReader ? '3 KABEL' : '2 KABEL'} DIJEPIT)</text>
+        <text x="12" y="32" fill="#fecaca" font-size="8.5">${bp.p5vLabel}:</text>
+        <text x="12" y="46" fill="#fef08a" font-size="8" font-family="monospace">1. IN: Dari Stepdown OUT+ (5.0V)</text>
+        <text x="12" y="57" fill="#a7f3d0" font-size="8" font-family="monospace">${useReader ? '2. OUT: Ke Relay VCC | 3. OUT: Ke Shifter HV' : '2. OUT: Ke Relay VCC (Tanpa Shifter)'}</text>`;
+
+      const sound3v3Wire = useSound ? `<path d="M 84 230 L 46 230 L 46 815 L 60 815" class="wire" stroke="#38bdf8" stroke-width="3.5" data-title="🔵 3.3V Direct: Pin 3V3 ESP32 ➔ SEN-0014 VCC (Aman tanpa Shifter!)" data-len="10 – 15 cm" data-type="Kabel Biru Langit 3.3V"/>` : '';
+      document.getElementById('wire-group-3v3').innerHTML = (useReader
+        ? `<path d="M 84 230 L 450 195" class="wire" stroke="#38bdf8" stroke-width="4" data-title="🔵 3.3V DC: Pin 3V3 ESP32 ➔ Level Shifter LV" data-len="10 – 15 cm" data-type="Kabel Biru Langit 3.3V"/>`
+        : '') + sound3v3Wire;
+
+      document.getElementById('wire-group-12v').innerHTML = `
+        <path d="M 810 886 L 810 202 L 722 202" class="wire" stroke="#f59e0b" stroke-width="4.5" data-title="🟡 12V DC: Adaptor/PSU +V ➔ WAGO PCT-213 (+12V Hub)" data-len="15 – 25 cm" data-type="Kabel Kuning 12V"/>
+        <path d="M 851 234 L 885 234 L 885 695 L 634 695" class="wire" stroke="#f59e0b" stroke-width="4" data-title="🟡 12V DC: WAGO PCT-213 ➔ Stepdown IN+ (12V Input)" data-len="15 – 20 cm" data-type="Kabel Kuning 12V"/>
+        <path d="M 722 266 L 665 266 L 665 488 L 602 488" class="wire" stroke="#f59e0b" stroke-width="4" data-title="🟡 12V DC: WAGO PCT-213 ➔ Relay COM1" data-len="15 – 20 cm" data-type="Kabel Kuning 12V"/>
+        ${useReader ? '<path d="M 851 234 L 1080 234 L 1080 200 L 1200 200" class="wire" stroke="#f59e0b" stroke-width="4" data-title="🟡 12V DC: WAGO PCT-213 ➔ SPL-5 (Cat6 Coklat: Reader 12V)" data-len="3 – 5 Meter" data-type="Belden Cat6 Coklat"/><path d="M 1395 200 L 1440 215" class="wire" stroke="#f59e0b" stroke-width="3.5" data-title="🟡 12V DC: SPL-5 ➔ RFID Reader Merah (12V)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>' : ''}`;
+
+      // GND
+      const gndOutTarget = isS3 ? 'M 446 745 L 340 745 L 340 650 L 84 650' : 'M 446 745 L 340 745 L 340 516 L 84 516';
+      const comGndWire = hasSensor ? `<path d="M 851 538 L 1125 538 L 1125 568 L 1200 568" class="wire" stroke="#64748b" stroke-width="3.5" stroke-dasharray="5,3" data-title="⚫ Sensor COM: WAGO PCT-215 (GND) ➔ SPL-4 (Putih-Oranye ➔ Lock COM)" data-len="1.5 – 3 Meter" data-type="Belden Cat6 Pth-Oranye"/><path d="M 1395 568 L 1440 565" class="wire" stroke="#64748b" stroke-width="3" data-title="⚫ Sensor COM: SPL-4 ➔ Lock Putih (COM)" data-len="15 – 20 cm" data-type="Buntut Lock"/>` : '';
+      document.getElementById('wire-group-gnd').innerHTML = `
+        <path d="M 710 886 L 710 402 L 722 402" class="wire" stroke="#64748b" stroke-width="4.5" data-title="⚫ GND: Adaptor/PSU -V ➔ WAGO PCT-215 (Common GND)" data-len="15 – 25 cm" data-type="Kabel Abu-abu GND"/>
+        <path d="M 634 745 L 690 745 L 690 436 L 722 436" class="wire" stroke="#64748b" stroke-width="4" data-title="⚫ GND: Stepdown IN- ➔ WAGO PCT-215" data-len="15 cm" data-type="Kabel Abu-abu GND"/>
+        <path d="${gndOutTarget}" class="wire" stroke="#64748b" stroke-width="4" data-title="⚫ GND: Stepdown OUT- ➔ ESP32 GND" data-len="10 – 15 cm" data-type="Kabel Abu-abu GND"/>
+        <path d="M 266 230 L 360 230 L 360 436 L 722 436" class="wire" stroke="#64748b" stroke-width="4" data-title="⚫ GND: ESP32 GND Kanan ➔ WAGO PCT-215 Common GND" data-len="15 cm" data-type="Kabel Abu-abu GND"/>
+        <path d="M 450 495 L 435 495 L 435 504 L 722 504" class="wire" stroke="#64748b" stroke-width="4" data-title="⚫ GND: Relay GND ➔ WAGO PCT-215" data-len="15 cm" data-type="Kabel Abu-abu GND"/>
+        ${useReader ? '<path d="M 466 340 L 410 340 L 410 436 L 722 436" class="wire" stroke="#64748b" stroke-width="3.5" data-title="⚫ GND: Level Shifter GND ➔ WAGO PCT-215" data-len="15 cm" data-type="Kabel Abu-abu GND"/><path d="M 851 470 L 1060 470 L 1060 232 L 1200 232" class="wire" stroke="#64748b" stroke-width="4" data-title="⚫ GND: WAGO PCT-215 ➔ SPL-5 (Cat6 Pth-Coklat: Reader GND)" data-len="3 – 5 Meter" data-type="Belden Cat6 Pth-Ckl"/><path d="M 1395 232 L 1440 245" class="wire" stroke="#64748b" stroke-width="3.5" data-title="⚫ GND: SPL-5 ➔ RFID Reader Hitam (GND)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>' : ''}
+        <path d="M 851 538 L 1200 534" class="wire" stroke="#64748b" stroke-width="4" data-title="⚫ GND: WAGO PCT-215 ➔ SPL Lock (Cat6 Coklat 2x: Lock GND)" data-len="1.5 – 3 Meter" data-type="Belden Cat6 Coklat 2x"/>
+        <path d="M 1395 534 L 1440 535" class="wire" stroke="#64748b" stroke-width="3.5" data-title="⚫ GND: SPL Lock ➔ Lock Hitam (GND)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>
+        ${comGndWire}
+        ${useSound ? '<path d="M 60 845 L 340 845 L 340 745" class="wire" stroke="#64748b" stroke-width="3.5" data-title="⚫ GND Direct: SEN-0014 GND ➔ Common GND (Stepdown/WAGO)" data-len="10 – 15 cm" data-type="Kabel Abu-abu GND"/>' : ''}
+        <path d="M 1515 765 L 1515 935 L 895 935 L 895 538 L 851 538" class="wire" stroke="#64748b" stroke-width="3.5" stroke-dasharray="6,4" data-title="⚫ GND: Tombol Exit Baut 2 ➔ WAGO PCT-215" data-len="3 – 5 Meter" data-type="Belden Cat6 Pth-Biru"/>`;
+
+      // GPIO & Signal wires
+      const relayPath = isS3 ? 'M 84 290 L 42 290 L 42 666 L 380 666 L 380 525 L 450 525' : 'M 266 494 L 380 494 L 380 525 L 450 525';
+      const exitPath  = isS3 ? 'M 84 370 L 22 370 L 22 960 L 1485 960 L 1485 765' : 'M 84 450 L 35 450 L 35 960 L 1485 960 L 1485 765';
+      const d0Path    = isS3 ? 'M 84 310 L 36 310 L 36 105 L 300 105 L 300 225 L 450 225' : 'M 266 406 L 300 406 L 300 225 L 450 225';
+      const d1Path    = isS3 ? 'M 84 330 L 30 330 L 30 118 L 320 118 L 320 265 L 450 265' : 'M 266 384 L 320 384 L 320 265 L 450 265';
+      const beepPath  = isS3 ? 'M 84 350 L 24 350 L 24 130 L 350 130 L 350 305 L 450 305' : 'M 266 252 L 350 252 L 350 305 L 450 305';
+      const sensorStartY = isS3 ? 410 : 384;
+      const soundStartY = isS3 ? 430 : 362;
+      const soundDoWire = useSound ? `<path d="M 60 875 L 28 875 L 28 ${soundStartY} L 84 ${soundStartY}" class="wire" stroke="#84cc16" stroke-width="4" data-title="🟢 LIME DO Direct: SEN-0014 DO ➔ Pin ${bp.pins.sound} ESP32 (Tanpa Shifter)" data-len="10 – 15 cm" data-type="Kabel Hijau Muda Jumper"/>` : '';
+      const sensorWire = hasSensor ? `
+        <path d="M 84 ${sensorStartY} L 14 ${sensorStartY} L 14 980 L 1165 980 L 1165 602 L 1200 602" class="wire" stroke="#2dd4bf" stroke-width="4" data-title="🩵 SENSOR PINTU: Pin ${bp.pins.sensor} ESP32 ➔ SPL-4 (Cat6 Oranye ➔ Lock Biru NO)" data-len="1.5 – 3 Meter" data-type="Belden Cat6 Oranye"/>
+        <path d="M 1395 602 L 1440 595" class="wire" stroke="#2dd4bf" stroke-width="3.5" data-title="🩵 SENSOR PINTU: SPL-4 ➔ Lock Biru (NO Sensor)" data-len="15 – 20 cm" data-type="Buntut Lock"/>` : '';
+      const readerWires = useReader ? `
+        <path d="${d0Path}" class="wire" stroke="#22c55e" stroke-width="4" data-title="🟢 Wiegand D0: Pin ${bp.pins.d0} ESP32 ➔ Shifter LV1" data-len="10 – 15 cm" data-type="Kabel Hijau D0"/>
+        <path d="M 620 225 L 1200 264" class="wire" stroke="#22c55e" stroke-width="4" data-title="🟢 Wiegand D0: Shifter HV1 ➔ SPL-5 (Cat6 Hijau: D0)" data-len="3 – 5 Meter" data-type="Belden Cat6 Hijau"/>
+        <path d="M 1395 264 L 1440 275" class="wire" stroke="#22c55e" stroke-width="3.5" data-title="🟢 Wiegand D0: SPL-5 ➔ RFID Reader Hijau (D0)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>
+        <path d="${d1Path}" class="wire" stroke="#f8fafc" stroke-width="3.5" data-title="⚪ Wiegand D1: Pin ${bp.pins.d1} ESP32 ➔ Shifter LV2" data-len="10 – 15 cm" data-type="Kabel Putih D1"/>
+        <path d="M 620 265 L 1200 296" class="wire" stroke="#f8fafc" stroke-width="3.5" data-title="⚪ Wiegand D1: Shifter HV2 ➔ SPL-5 (Cat6 Pth-Hijau: D1)" data-len="3 – 5 Meter" data-type="Belden Cat6 Pth-Hij"/>
+        <path d="M 1395 296 L 1440 305" class="wire" stroke="#f8fafc" stroke-width="3.5" data-title="⚪ Wiegand D1: SPL-5 ➔ RFID Reader Putih (D1)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>
+        <path d="${beepPath}" class="wire" stroke="#fb923c" stroke-width="4" data-title="🟠 Beep Buzzer: Pin ${bp.pins.beep} ESP32 ➔ Shifter LV3" data-len="10 – 15 cm" data-type="Kabel Oranye Beep"/>
+        <path d="M 620 305 L 1200 328" class="wire" stroke="#fb923c" stroke-width="4" data-title="🟠 Beep Buzzer: Shifter HV3 ➔ SPL-5 (Cat6 Oranye: Beep)" data-len="3 – 5 Meter" data-type="Belden Cat6 Oranye"/>
+        <path d="M 1395 328 L 1440 335" class="wire" stroke="#fb923c" stroke-width="3.5" data-title="🟠 Beep Buzzer: SPL-5 ➔ RFID Reader Kuning (Beep)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>` : '';
+
+      document.getElementById('wire-group-gpio').innerHTML = `
+        <path d="${relayPath}" class="wire" stroke="#a855f7" stroke-width="4" data-title="🟣 GPIO Relay: Pin ${bp.pins.relay} ESP32 ➔ Modul Relay IN1" data-len="10 – 15 cm" data-type="Kabel Ungu Jumper"/>
+        <path d="${exitPath}" class="wire" stroke="#ec4899" stroke-width="4" data-title="🌸 GPIO Exit: Pin ${bp.pins.exit} ESP32 ➔ Tombol Exit Baut 1" data-len="3 – 5 Meter" data-type="Belden Cat6 Biru"/>
+        <path d="M 602 512 L 890 512 L 890 500 L 1200 500" class="wire" stroke="#06b6d4" stroke-width="4.5" data-title="🔷 TOSKA 12V: Relay NC1 ➔ SPL Lock (Cat6 Biru 2x: Lock +12V)" data-len="1.5 – 3 Meter" data-type="Belden Cat6 Biru 2x"/>
+        <path d="M 1395 500 L 1440 505" class="wire" stroke="#06b6d4" stroke-width="4" data-title="🔷 TOSKA 12V: SPL Lock ➔ Lock Merah (+12V)" data-len="15 – 20 cm" data-type="Buntut Pabrik"/>
+        ${readerWires}
+        ${sensorWire}
+        ${soundDoWire}`;
+    }
+
+    function renderLegendAndTable(b, l) {
+      const bp = BOARDS[b];
+      const lk = LOCKS[l];
+      const pins = bp.pins;
+      if (b === 'psu_only') {
+        const pills = [
+          ['cyan', 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]', 'TOSKA = NC (+12V)', `PSU Terminal NC ➔ ${lk.short} (+)`],
+          ['slate', 'bg-slate-400 shadow-[0_0_8px_#94a3b8]', 'ABU-ABU = GND', 'PSU GND ➔ Lock (-) &amp; Tombol'],
+          ['pink', 'bg-pink-500 shadow-[0_0_8px_#ec4899]', 'PINK = PUSH', 'PSU PUSH ➔ Tombol Dalam &amp; Luar (Paralel)']
+        ];
+        document.getElementById('legend-grid').innerHTML = pills.map(([c, dot, t, sub]) => `
+          <div class="color-pill bg-${c}-950/40 border border-${c}-500/50 p-2.5 rounded-xl flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full ${dot} flex-shrink-0"></span>
+            <div>
+              <div class="font-black text-${c === 'slate' ? 'slate-200' : c + '-300'}">${t}</div>
+              <div class="text-[10px] text-slate-400">${sub}</div>
+            </div>
+          </div>`).join('');
+        const rows = [
+          ['text-cyan-400', 'bg-cyan-400', 'TOSKA (12V Switched)', `PSU Terminal NC ➔ WAGO SPL-2 ➔ ${lk.short} (+) Merah`, '1.5 – 3 METER (Cat6 Biru 2x)', 'Putus otomatis selama timer 0–10S saat salah satu tombol ditekan (Fail-Safe).'],
+          ['text-slate-300', 'bg-slate-400', 'ABU-ABU (GND Lock)', `PSU Terminal GND (bawah) ➔ WAGO SPL-2 ➔ ${lk.short} (-) Hitam`, '1.5 – 3 METER (Cat6 Coklat 2x)', 'Pasang Dioda 1N4007 (Putih ke +, Polos ke GND) di SPL-2 untuk lindungi relay PSU.'],
+          ['text-pink-400', 'bg-pink-500', 'PINK (PUSH Paralel)', 'PSU Terminal PUSH ➔ WAGO #1 ➔ Tombol Dalam (Baut 1) &amp; Tombol Luar (Baut 1)', '3 – 5 METER (Cat6 Biru)', 'Kedua tombol dihubungkan paralel: tekan tombol mana saja akan membuka pintu.'],
+          ['text-slate-300', 'bg-slate-400', 'ABU-ABU (GND Tombol)', 'PSU Terminal GND (atas) ➔ WAGO #2 ➔ Tombol Dalam (Baut 2) &amp; Tombol Luar (Baut 2)', '3 – 5 METER (Cat6 Pth-Biru)', 'Baut tombol push tidak berpolaritas (boleh bolak-balik antara PUSH &amp; GND).']
+        ];
+        if (l !== 'em2') {
+          rows.push(['text-amber-400', 'bg-amber-400', 'KABEL SENSOR (3 Helai)', 'Putih (COM), Biru (NO), Kuning (NC) pada Lock 5 Kabel', 'Tidak dipakai', 'Karena tanpa controller/ESP32, cukup isolasi masing-masing ujungnya agar tidak bersentuhan.']);
+        }
+        document.getElementById('cut-table-body').innerHTML = rows.map(([tc, dot, label, conn, len, desc]) => `
+          <tr class="hover:bg-slate-800/30">
+            <td class="p-3 font-bold ${tc} flex items-center gap-1.5"><span class="w-3 h-3 rounded-full ${dot} inline-block"></span> ${label}</td>
+            <td class="p-3 font-semibold text-slate-200">${conn}</td>
+            <td class="p-3 font-mono font-bold ${tc}">${len}</td>
+            <td class="p-3">${desc}</td>
+          </tr>`).join('');
+        return;
+      }
+      const pills = [
+        ['rose', 'bg-rose-500 shadow-[0_0_8px_#f43f5e]', 'MERAH / BIRU-PUTIH = 5V', `${useReader ? 'Hub 3 Kabel' : 'Hub 2 Kabel'} di ${bp.p5vLabel}`],
+        ['slate', 'bg-slate-400 shadow-[0_0_8px_#94a3b8]', 'ABU-ABU = GROUND', 'WAGO Common GND'],
+        ['amber', 'bg-amber-400 shadow-[0_0_8px_#fbbf24]', 'KUNING = 12V DC', 'Adaptor 28W / PSU, Stepdown IN'],
+        ['purple', 'bg-purple-500 shadow-[0_0_8px_#a855f7]', `UNGU = ${pins.relay} (Relay)`, 'Trigger Relay 2-CH (IN1)'],
+        ['pink', 'bg-pink-500 shadow-[0_0_8px_#ec4899]', `PINK = ${pins.exit} (Exit)`, 'Input Tombol Exit (NO)'],
+        ['cyan', 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]', 'TOSKA = 12V LOCK', `Relay NC1 ➔ ${lk.short} (+)`]
+      ];
+      if (useReader) {
+        pills.splice(1, 0, ['sky', 'bg-sky-400 shadow-[0_0_8px_#38bdf8]', 'BIRU LANGIT = 3.3V', 'ESP32 3V3 ➔ Shifter LV']);
+        pills.push(['emerald', 'bg-emerald-400 shadow-[0_0_8px_#34d399]', `HIJAU = D0 (${pins.d0})`, 'Wiegand Data 0 Reader']);
+        pills.push(['slate', 'bg-white shadow-[0_0_8px_#ffffff]', `PUTIH = D1 (${pins.d1})`, 'Wiegand Data 1 Reader']);
+        pills.push(['orange', 'bg-orange-500 shadow-[0_0_8px_#f97316]', `ORANYE = BEEP (${pins.beep})`, 'Buzzer Beep Reader']);
+      }
+      if (lk.hasSensor) {
+        pills.push(['teal', 'bg-teal-400 shadow-[0_0_8px_#2dd4bf]', `TEAL = SENSOR (${pins.sensor})`, 'Kabel NO Lock ➔ Status Pintu']);
+      }
+      if (useSound) {
+        pills.push(['lime', 'bg-lime-400 shadow-[0_0_8px_#84cc16]', `LIME = SOUND DO (${pins.sound})`, 'SEN-0014 Direct (VCC 3.3V)']);
+      }
+
+      document.getElementById('legend-grid').innerHTML = pills.map(([c, dot, t, sub]) => `
+        <div class="color-pill bg-${c}-950/40 border border-${c}-500/50 p-2.5 rounded-xl flex items-center gap-2.5">
+          <span class="w-4 h-4 rounded-full ${dot} flex-shrink-0"></span>
+          <div>
+            <div class="font-black text-${c === 'slate' ? 'slate-200' : c + '-300'}">${t}</div>
+            <div class="text-[10px] text-slate-400">${sub}</div>
+          </div>
+        </div>`).join('');
+
+      const rows = [
+        ['text-rose-400', 'bg-rose-500', 'MERAH / BIRU-PUTIH (5V)', `${bp.p5vLabel} ➔ Stepdown OUT+, Relay VCC${useReader ? ', Shifter HV' : ''}`, useReader ? '10 – 15 cm (3 helai)' : '10 – 15 cm (2 helai)', `<b>Hub 5V:</b> 1 kawat masuk dari Stepdown OUT+ (5.0V), keluar ke Relay VCC${useReader ? ' &amp; Shifter HV' : ' (tanpa Shifter)'}.`],
+        ['text-amber-400', 'bg-amber-400', 'KUNING (12V)', `Adaptor 12V 28W / PSU +V ➔ WAGO PCT 12V ➔ Stepdown IN+, Relay COM1${useReader ? ', Reader 12V' : ''}`, '15 – 25 cm (box)', 'Daya utama 12V (Adaptor 12V 28W sangat cukup karena tanpa reader!).'],
+        ['text-slate-300', 'bg-slate-400', 'ABU-ABU (GND)', `Adaptor/PSU -V, Stepdown OUT-, Pin GND ${bp.short}, WAGO Common GND`, '10 – 25 cm (box) / 1.5-5m (Cat6)', '<b>Common Ground Wajib Satu Kesatuan</b> di WAGO PCT-215.'],
+        ['text-purple-400', 'bg-purple-500', `UNGU (${pins.relay})`, `Pin ${pins.relay} ${bp.short} ➔ Modul Relay Merah IN1`, '10 – 15 cm', 'Sinyal pembuka pintu dari ESP32 (Website/Exit) ke modul relay (Jumper H).'],
+        ['text-pink-400', 'bg-pink-500', `PINK (${pins.exit})`, `Pin ${pins.exit} ${bp.short} ➔ Tombol Exit Baut 1`, '3 – 5 METER (Cat6 Biru)', 'Input tombol keluar (Baut 2 tombol exit masuk ke WAGO GND).'],
+        ['text-cyan-400', 'bg-cyan-400', 'TOSKA (12V Switched)', `Relay NC1 ➔ SPL Lock ➔ ${lk.short} (+) Merah`, '1.5 – 3 METER (Cat6 Biru 2x)', 'Kabel 12V yang diputus relay saat pintu dibuka (Fail-Safe).']
+      ];
+      if (useReader) {
+        rows.splice(1, 0, ['text-sky-400', 'bg-sky-400', 'BIRU LANGIT (3.3V)', `Pin 3V3 ${bp.short} ➔ Level Shifter LV`, '10 – 15 cm', 'Referensi logika 3.3V agar ESP32 aman menerima sinyal reader 5V.']);
+        rows.push(['text-emerald-400', 'bg-emerald-400', `HIJAU (D0 - ${pins.d0})`, `Pin ${pins.d0} ➔ Shifter LV1 ➔ Cat6 ➔ Reader D0`, '3 – 5 METER (Cat6 Hijau)', 'Jalur data bit 0 dari kartu RFID ke ESP32.']);
+        rows.push(['text-slate-100', 'bg-white', `PUTIH (D1 - ${pins.d1})`, `Pin ${pins.d1} ➔ Shifter LV2 ➔ Cat6 ➔ Reader D1`, '3 – 5 METER (Cat6 Pth-Hij)', 'Jalur data bit 1 dari kartu RFID ke ESP32.']);
+        rows.push(['text-orange-400', 'bg-orange-500', `ORANYE (Beep - ${pins.beep})`, `Pin ${pins.beep} ➔ Shifter LV3 ➔ Cat6 ➔ Reader Beep`, '3 – 5 METER (Cat6 Oranye)', 'Sinyal buzzer pembuat bunyi beep pada reader luar.']);
+      }
+      if (lk.hasSensor) {
+        rows.push(['text-teal-400', 'bg-teal-400', `TEAL (Sensor - ${pins.sensor})`, `Pin ${pins.sensor} ➔ SPL-4 ➔ Lock NO (Biru) &amp; Lock COM (Putih) ➔ WAGO GND`, '1.5 – 3 METER (Cat6 Orn &amp; P-Orn)', `Deteksi status pintu/bolt terkunci secara real-time. Kabel NC (Kuning) diisolasi.`]);
+      }
+      if (useSound) {
+        rows.push(['text-lime-400', 'bg-lime-400', `LIME (SEN-0014 DO - ${pins.sound})`, `SEN-0014 VCC ➔ 3V3 ESP32 | GND ➔ Common GND | DO ➔ Pin ${pins.sound} (AO kosong)`, '10 – 15 cm (Direct)', `<b>Jalur Direct Aman Tanpa Shifter:</b> Suplai 3.3V langsung dari ESP32 agar output DO aman 3.3V. Putar potensio biru untuk atur sensitivitas 2x tepuk/ketuk.`]);
+      }
+
+      document.getElementById('cut-table-body').innerHTML = rows.map(([tc, dot, label, conn, len, desc]) => `
+        <tr class="hover:bg-slate-800/30">
+          <td class="p-3 font-bold ${tc} flex items-center gap-1.5"><span class="w-3 h-3 rounded-full ${dot} inline-block"></span> ${label}</td>
+          <td class="p-3 font-semibold text-slate-200">${conn}</td>
+          <td class="p-3 font-mono font-bold ${tc}">${len}</td>
+          <td class="p-3">${desc}</td>
+        </tr>`).join('');
+    }
+
+    function bindTooltip() {
+      const tooltip = document.getElementById('tooltip');
+      const ttTitle = document.getElementById('tt-title');
+      const ttLen = document.getElementById('tt-len');
+      const ttType = document.getElementById('tt-type');
+      document.querySelectorAll('.wire').forEach(w => {
+        w.addEventListener('mouseenter', () => {
+          const title = w.getAttribute('data-title');
+          if (!title) return;
+          ttTitle.innerText = title;
+          ttLen.innerText = w.getAttribute('data-len') || '-';
+          ttType.innerText = w.getAttribute('data-type') || '-';
+          tooltip.classList.remove('hidden');
+        });
+        w.addEventListener('mousemove', (e) => {
+          const container = document.getElementById('schematic-svg').getBoundingClientRect();
+          tooltip.style.left = (e.clientX - container.left + 15) + 'px';
+          tooltip.style.top = (e.clientY - container.top - 10) + 'px';
+        });
+        w.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+      });
+    }
+
+    function renderAll() {
+      const bp = BOARDS[currentBoard];
+      const lk = LOCKS[currentLock];
+      const isPsuOnly = currentBoard === 'psu_only';
+
+      const modeSuffix = isPsuOnly ? '' : (useReader ? ' · Pakai Reader' : ' · Web + Exit Only (Tanpa Reader)');
+      document.getElementById('hdr-title-text').innerText = `Skematik 1:1 Hardware Fisik (${bp.short} + ${lk.short}${modeSuffix})`;
+      document.getElementById('hdr-subtitle').innerHTML = (!isPsuOnly && !useReader)
+        ? `Mode <b>Tanpa Reader (Web + Exit Only)</b>: Tidak perlu RFID Reader &amp; Level Shifter! Adaptor 12V 28W / PSU cukup ke Stepdown 5V, Relay, Lock, &amp; Tombol Exit.`
+        : bp.subtitle;
+      document.getElementById('zone1-label').innerText = isPsuOnly
+        ? `📦 ZONA 1: DI DALAM BOX PANEL (PSU CONTROL 12V 3A + WAGO PARALEL · NO CONTROLLER)`
+        : `📦 ZONA 1: DI DALAM BOX PANEL (${bp.short.toUpperCase()} + ${useReader ? 'SHIFTER + ' : ''}STEPDOWN + RELAY + ADAPTOR 12V)`;
+      document.getElementById('relay-in1-label').textContent = `IN1 (${bp.pins.relay} Sinyal)`;
+      document.getElementById('exit-pin-label').textContent = `(${bp.pins.exit})`;
+      document.getElementById('corr-lock-label').textContent = `CAT6 #2: 1.5 – 3 M (${lk.short.toUpperCase()})`;
+      document.getElementById('table-title').innerText = `✂️ Panduan Potong Kabel: ${bp.short} + ${lk.short}${modeSuffix}`;
+
+      ['comp-relay', 'comp-stepdown', 'comp-psu', 'comp-wago-pct-12v', 'comp-wago-pct-gnd'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = isPsuOnly ? 'none' : 'block';
+      });
+      ['comp-shifter', 'comp-wago-spl-reader', 'comp-reader'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = (isPsuOnly || !useReader) ? 'none' : 'block';
+      });
+      const rNav = document.getElementById('readerNav');
+      if (rNav) rNav.style.display = isPsuOnly ? 'none' : 'flex';
+      ['on', 'off'].forEach(k => {
+        const el = document.getElementById('btn-reader-' + k);
+        const active = (k === 'on') === useReader;
+        if (el) el.className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+      });
+      const sndBtn = document.getElementById('btn-sound-toggle');
+      if (sndBtn) {
+        sndBtn.className = useSound
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-lime-600 text-white shadow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-lime-300 hover:bg-slate-800';
+      }
+      const sndComp = document.getElementById('comp-sound');
+      if (sndComp) {
+        sndComp.style.display = (!isPsuOnly && useSound) ? 'block' : 'none';
+        if (!isPsuOnly && useSound) {
+          sndComp.innerHTML = `
+            <rect x="0" y="0" width="285" height="150" rx="10" fill="#1e293b" stroke="#84cc16" stroke-width="2.5"/>
+            <rect x="12" y="10" width="261" height="24" rx="5" fill="#365314"/>
+            <text x="142" y="26" text-anchor="middle" fill="#d9f99d" font-size="9.5" font-weight="900">🎤 SENSOR SUARA SEN-0014 (DIRECT 3.3V)</text>
+            <circle cx="235" cy="78" r="24" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="235" cy="78" r="14" fill="#0f172a"/>
+            <text x="235" y="114" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="bold">MIC CAPSULE</text>
+            <rect x="145" y="54" width="46" height="32" rx="4" fill="#1d4ed8" stroke="#60a5fa"/>
+            <circle cx="168" cy="70" r="6" fill="#d97706" stroke="#fef08a"/>
+            <text x="168" y="99" text-anchor="middle" fill="#93c5fd" font-size="7" font-weight="bold">Potensio</text>
+            <text x="168" y="109" text-anchor="middle" fill="#93c5fd" font-size="7">(Threshold)</text>
+            <g font-family="monospace" font-size="8.5" font-weight="bold">
+              <circle cx="15" cy="50" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/><text x="26" y="54" fill="#7dd3fc">VCC (3V3 Direct)</text>
+              <circle cx="15" cy="80" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/><text x="26" y="84" fill="#cbd5e1">GND (Common)</text>
+              <circle cx="15" cy="110" r="5.5" fill="#84cc16" stroke="#fff" stroke-width="1.5"/><text x="26" y="114" fill="#bef264">DO ➔ ${bp.pins.sound}</text>
+              <circle cx="15" cy="134" r="4" fill="#0f172a" stroke="#475569"/><text x="26" y="138" fill="#64748b">AO (Kosong)</text>
+            </g>`;
+        }
+      }
+      const splBtn = document.getElementById('comp-wago-spl-btn');
+      const btnLuar = document.getElementById('comp-btn-luar');
+      if (splBtn) {
+        splBtn.style.display = isPsuOnly ? 'block' : 'none';
+        if (isPsuOnly) {
+          splBtn.innerHTML = `
+            <rect x="0" y="0" width="195" height="115" rx="10" fill="#1e293b" stroke="#ec4899" stroke-width="2.5"/>
+            <rect x="12" y="10" width="171" height="28" rx="5" fill="#831843"/>
+            <text x="97" y="24" text-anchor="middle" fill="#fbcfe8" font-size="10" font-weight="900">WAGO SPL-2 (TOMBOL LUAR)</text>
+            <text x="97" y="34" text-anchor="middle" fill="#f9a8d4" font-size="7">Sambung Cat6 ↔ Tombol Luar</text>
+            <rect x="12" y="46" width="171" height="24" rx="4" fill="#9d174d"/>
+            <circle cx="22" cy="58" r="4.5" fill="#ec4899" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="62" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">Biru Cat6 ↔ Baut 1 (PUSH)</text>
+            <circle cx="173" cy="58" r="4.5" fill="#ec4899" stroke="#fff" stroke-width="1.5"/>
+            <rect x="12" y="78" width="171" height="24" rx="4" fill="#475569"/>
+            <circle cx="22" cy="90" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+            <text x="97" y="94" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">P-Biru Cat6 ↔ Baut 2 (GND)</text>
+            <circle cx="173" cy="90" r="4.5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>`;
+        }
+      }
+      if (btnLuar) {
+        btnLuar.style.display = isPsuOnly ? 'block' : 'none';
+        if (isPsuOnly) {
+          btnLuar.innerHTML = `
+            <rect x="0" y="0" width="180" height="175" rx="10" fill="#f8fafc" stroke="#ec4899" stroke-width="2.5"/>
+            <rect x="25" y="25" width="70" height="65" rx="4" fill="#e2e8f0" stroke="#cbd5e1"/>
+            <circle cx="45" cy="45" r="8" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+            <text x="45" y="72" text-anchor="middle" fill="#be185d" font-size="7.5" font-weight="black">Baut 1</text>
+            <text x="45" y="82" text-anchor="middle" fill="#db2777" font-size="6.5">(PUSH)</text>
+            <circle cx="75" cy="45" r="8" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+            <text x="75" y="72" text-anchor="middle" fill="#475569" font-size="7.5" font-weight="black">Baut 2</text>
+            <text x="75" y="82" text-anchor="middle" fill="#64748b" font-size="6.5">(GND)</text>
+            <rect x="105" y="25" width="60" height="70" rx="4" fill="#be185d"/>
+            <text x="135" y="57" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">LUAR</text>
+            <text x="135" y="70" text-anchor="middle" fill="#fbcfe8" font-size="6.5">NO Push</text>
+            <text x="90" y="115" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="black">TOMBOL PUSH LUAR</text>
+            <text x="90" y="128" text-anchor="middle" fill="#64748b" font-size="7">Paralel dengan Tombol Dalam</text>
+            <rect x="40" y="136" width="100" height="26" rx="6" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/>
+            <text x="90" y="153" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">BUKA ➔</text>`;
+        }
+      }
+
+      ['cp2102', 's3', 'psu_only'].forEach(k => {
+        const el = document.getElementById('btn-board-' + k);
+        if (el) el.className = k === currentBoard
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+      });
+      ['em2', 'em5', 'bolt5'].forEach(k => {
+        const el = document.getElementById('btn-lock-' + k);
+        if (el) el.className = k === currentLock
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+      });
+
+      document.getElementById('comp-esp32').innerHTML = renderBoardSvg(currentBoard, lk.hasSensor);
+      renderLockZone(currentLock, isPsuOnly);
+      renderWires(currentBoard, currentLock);
+      renderLegendAndTable(currentBoard, currentLock);
+      bindTooltip();
+      filterLayer(currentLayer);
+    }
+
+    function filterLayer(layer) {
+      currentLayer = layer;
+      const groups = {
+        'all': ['wire-group-5v', 'wire-group-3v3', 'wire-group-12v', 'wire-group-gnd', 'wire-group-gpio'],
+        'power5v': ['wire-group-5v'],
+        'power12v': ['wire-group-12v'],
+        'gnd': ['wire-group-gnd'],
+        'rfid': ['wire-group-3v3', 'wire-group-gpio'],
+        'gpio': ['wire-group-gpio']
+      };
+      ['all', 'power5v', 'power12v', 'gnd', 'rfid', 'gpio'].forEach(b => {
+        const btn = document.getElementById('btn-' + b);
+        if (btn) btn.className = (b === layer)
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+      });
+      const allGroups = ['wire-group-5v', 'wire-group-3v3', 'wire-group-12v', 'wire-group-gnd', 'wire-group-gpio'];
+      const activeList = groups[layer] || allGroups;
+      allGroups.forEach(g => {
+        const el = document.getElementById(g);
+        if (el) el.style.opacity = (layer === 'all' || activeList.includes(g)) ? '1' : '0.07';
+      });
+    }
+
+    function toggleDistances() {
+      showDist = !showDist;
+      const badgeGroup = document.getElementById('distance-badges');
+      const statusText = document.getElementById('dist-status');
+      const btn = document.getElementById('btn-dist-toggle');
+      if (showDist) {
+        badgeGroup.style.display = 'block';
+        badgeGroup.style.opacity = '1';
+        statusText.innerText = 'AKTIF';
+        statusText.className = 'text-emerald-400';
+        btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/50 flex items-center gap-1.5 shadow';
+      } else {
+        badgeGroup.style.opacity = '0';
+        setTimeout(() => { if (!showDist) badgeGroup.style.display = 'none'; }, 200);
+        statusText.innerText = 'SEMBUNYI';
+        statusText.className = 'text-slate-400';
+        btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700 flex items-center gap-1.5 shadow';
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

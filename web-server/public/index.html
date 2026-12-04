@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Access Control</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -30,100 +30,181 @@
   <style>
 
     :root {
-      --p-primary: #10b981;
-      --p-primary-hover: #059669;
-      --p-primary-soft: rgba(16, 185, 129, 0.1);
-      --p-primary-text: #047857;
-      --p-primary-border: rgba(16, 185, 129, 0.28);
+      --mi-indigo: #6366F1;
+      --mi-violet: #8B5CF6;
+      --mi-success: #22C55E;
+      --mi-error: #EF4444;
+      --mi-warning: #F59E0B;
+      --mi-indigo-strong: #4F46E5;
+      --mi-error-strong: #DC2626;
+      --mi-fast: 100ms;
+      --mi-medium: 150ms;
 
-      --p-ground: #f8fafc;
-      --p-card: #ffffff;
-      --p-subtle: #f4f4f5;
-      --p-hover: #f1f5f9;
-      --p-border: #e4e4e7;
-      --p-border-strong: #d4d4d8;
+      --p-primary: var(--mi-indigo-strong);
+      --p-primary-hover: #4338CA;
+      --p-primary-soft: rgba(99, 102, 241, 0.12);
+      --p-primary-text: #3730A3;
+      --p-primary-border: rgba(99, 102, 241, 0.35);
 
-      --p-text: #18181b;
-      --p-text-secondary: #52525b;
-      --p-text-muted: #71717a;
+      --p-ground: #F8FAFC;
+      --p-card: #FFFFFF;
+      --p-subtle: #F1F5F9;
+      --p-hover: #E2E8F0;
+      --p-border: #CBD5E1;
+      --p-border-strong: #94A3B8;
 
-      --p-input-bg: #ffffff;
-      --p-input-border: #d4d4d8;
-      --p-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
-      --p-shadow-modal: 0 18px 40px -12px rgba(9, 9, 11, 0.18);
+      --p-text: #0F172A;
+      --p-text-secondary: #334155;
+      --p-text-muted: #475569;
 
-      --p-success-bg: #ecfdf5;
-      --p-success-text: #047857;
-      --p-success-border: #a7f3d0;
+      --p-input-bg: #FFFFFF;
+      --p-input-border: #94A3B8;
+      --p-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --p-shadow-modal: 0 20px 44px -12px rgba(15, 23, 42, 0.24);
 
-      --p-warn-bg: #fffbeb;
-      --p-warn-text: #b45309;
-      --p-warn-border: #fde68a;
+      --p-success-bg: #ECFDF5;
+      --p-success-text: #15803D;
+      --p-success-border: #86EFAC;
 
-      --p-danger-bg: #fff1f2;
-      --p-danger-text: #be123c;
-      --p-danger-border: #fecdd3;
+      --p-warn-bg: #FFFBEB;
+      --p-warn-text: #92400E;
+      --p-warn-border: #FCD34D;
 
-      --p-info-bg: #f0f9ff;
-      --p-info-text: #0369a1;
-      --p-info-border: #bae6fd;
+      --p-danger-bg: #FEF2F2;
+      --p-danger-text: #B91C1C;
+      --p-danger-border: #FCA5A5;
+
+      --p-info-bg: #EEF2FF;
+      --p-info-text: #3730A3;
+      --p-info-border: #C7D2FE;
     }
 
     html.app-dark {
-      --p-primary: #34d399;
-      --p-primary-hover: #10b981;
-      --p-primary-soft: rgba(52, 211, 153, 0.12);
-      --p-primary-text: #6ee7b7;
-      --p-primary-border: rgba(52, 211, 153, 0.28);
+      --p-primary: var(--mi-indigo);
+      --p-primary-hover: var(--mi-indigo-strong);
+      --p-primary-soft: rgba(99, 102, 241, 0.22);
+      --p-primary-text: #C7D2FE;
+      --p-primary-border: rgba(129, 140, 248, 0.42);
 
-      --p-ground: #09090b;
-      --p-card: #111113;
-      --p-subtle: #18181b;
-      --p-hover: #27272a;
-      --p-border: #27272a;
-      --p-border-strong: #3f3f46;
+      --p-ground: #0B0F19;
+      --p-card: #111827;
+      --p-subtle: #1E293B;
+      --p-hover: #334155;
+      --p-border: #334155;
+      --p-border-strong: #475569;
 
-      --p-text: #f4f4f5;
-      --p-text-secondary: #d4d4d8;
-      --p-text-muted: #a1a1aa;
+      --p-text: #F8FAFC;
+      --p-text-secondary: #E2E8F0;
+      --p-text-muted: #CBD5E1;
 
-      --p-input-bg: #09090b;
-      --p-input-border: #3f3f46;
-      --p-shadow: none;
-      --p-shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
+      --p-input-bg: #0F172A;
+      --p-input-border: #475569;
+      --p-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --p-shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.78);
 
-      --p-success-bg: rgba(16, 185, 129, 0.12);
-      --p-success-text: #6ee7b7;
-      --p-success-border: rgba(52, 211, 153, 0.28);
+      --p-success-bg: rgba(34, 197, 94, 0.16);
+      --p-success-text: #86EFAC;
+      --p-success-border: rgba(34, 197, 94, 0.4);
 
-      --p-warn-bg: rgba(245, 158, 11, 0.12);
-      --p-warn-text: #fcd34d;
-      --p-warn-border: rgba(251, 191, 36, 0.28);
+      --p-warn-bg: rgba(245, 158, 11, 0.16);
+      --p-warn-text: #FDE68A;
+      --p-warn-border: rgba(245, 158, 11, 0.4);
 
-      --p-danger-bg: rgba(244, 63, 94, 0.12);
-      --p-danger-text: #fda4af;
-      --p-danger-border: rgba(251, 113, 133, 0.28);
+      --p-danger-bg: rgba(239, 68, 68, 0.16);
+      --p-danger-text: #FCA5A5;
+      --p-danger-border: rgba(239, 68, 68, 0.42);
 
-      --p-info-bg: rgba(14, 165, 233, 0.12);
-      --p-info-text: #7dd3fc;
-      --p-info-border: rgba(56, 189, 248, 0.28);
+      --p-info-bg: rgba(99, 102, 241, 0.18);
+      --p-info-text: #C7D2FE;
+      --p-info-border: rgba(129, 140, 248, 0.4);
     }
 
     body {
       background-color: var(--p-ground);
       color: var(--p-text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
       font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color var(--mi-medium) ease, color var(--mi-medium) ease;
+    }
+
+    .button {
+      padding: 0.5rem 1.5rem;
+      border: none;
+      border-radius: 9999px;
+      background: var(--mi-indigo-strong);
+      color: #FFFFFF;
+      font-weight: 600;
+      transition: transform var(--mi-fast) ease, box-shadow var(--mi-fast) ease;
+    }
+    .button:hover { transform: scale(1.03); box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3); }
+    .button:active { transform: scale(0.95); }
+    .button:focus-visible,
+    .icon-button:focus-visible,
+    .p-btn:focus-visible,
+    .nav-item:focus-visible,
+    .seg-btn:focus-visible { outline: 3px solid var(--mi-violet); outline-offset: 2px; }
+
+    .card {
+      border-radius: 1rem;
+      background: var(--p-card);
+      box-shadow: var(--p-shadow);
+      transition: transform var(--mi-medium) ease, box-shadow var(--mi-medium) ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1); }
+
+    .icon-button { transition: transform var(--mi-fast) ease; }
+    .icon-button:hover { transform: scale(1.08); }
+    .icon-button[aria-pressed="true"] { color: var(--mi-error-strong); animation: pop 300ms ease; }
+
+    .is-success { animation: pop 300ms ease; }
+    .is-error { animation: shake 300ms ease; }
+
+    .spinner {
+      width: 1.25rem;
+      height: 1.25rem;
+      border: 2px solid rgba(99, 102, 241, 0.25);
+      border-top-color: var(--mi-indigo);
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+    }
+
+    @keyframes pop { 50% { transform: scale(1.18); } }
+    @keyframes shake { 25%, 75% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .button, .icon-button, .p-card, .p-btn, .nav-item, .seg-btn { transition: none !important; }
+      .card:hover, .icon-button:hover, .p-card:hover, .p-btn:hover { transform: none !important; }
+      .icon-button[aria-pressed="true"], .is-success, .is-error { animation: none !important; }
+      .spinner { animation-duration: 2s; }
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    .sch-wire {
+      cursor: pointer;
+      transition: opacity 0.15s ease, stroke-width 0.15s ease, filter 0.15s ease;
+    }
+    svg.has-wire-hover .sch-wire:not(.is-active) {
+      opacity: 0.2 !important;
+    }
+    .sch-wire.is-active {
+      opacity: 1 !important;
+      stroke-width: 5.5 !important;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
     .p-card {
       background-color: var(--p-card);
       border: 1px solid var(--p-border);
-      border-radius: 10px;
+      border-radius: 1rem;
       box-shadow: var(--p-shadow);
+      transition: transform var(--mi-medium) ease, box-shadow var(--mi-medium) ease, border-color var(--mi-fast) ease;
+    }
+    .p-card:hover {
+      box-shadow: 0 12px 28px -8px rgba(99, 102, 241, 0.14);
     }
 
     .p-surface {
@@ -156,14 +237,15 @@
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      font-weight: 500;
-      border-radius: 7px;
-      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+      font-weight: 600;
+      border-radius: 9999px;
+      transition: transform var(--mi-fast) ease, background-color var(--mi-fast) ease, border-color var(--mi-fast) ease, box-shadow var(--mi-fast) ease, opacity var(--mi-fast) ease;
       cursor: pointer;
       user-select: none;
-      min-height: 36px;
+      min-height: 38px;
     }
-    .p-btn:active:not(:disabled) { transform: translateY(0.5px); }
+    .p-btn:hover:not(:disabled) { transform: scale(1.02); }
+    .p-btn:active:not(:disabled) { transform: scale(0.95); }
     .p-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .p-btn-primary {
@@ -171,8 +253,11 @@
       color: #ffffff;
       border: 1px solid transparent;
     }
-    html.app-dark .p-btn-primary { color: #052e16; font-weight: 600; }
-    .p-btn-primary:hover:not(:disabled) { background-color: var(--p-primary-hover); }
+    html.app-dark .p-btn-primary { color: #ffffff; font-weight: 600; }
+    .p-btn-primary:hover:not(:disabled) {
+      background-color: var(--p-primary-hover);
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.32);
+    }
 
     .p-btn-secondary {
       background-color: var(--p-card);
@@ -294,6 +379,15 @@
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--p-border-strong); border-radius: 99px; }
+    /* Mobile keyboard-safe modals */
+    .fixed.inset-0.z-50:not(#svgZoomModal) {
+      overflow-y: auto;
+      align-items: safe center;
+    }
+    .fixed.inset-0.z-50:not(#svgZoomModal) > div {
+      margin-top: auto;
+      margin-bottom: auto;
+    }
   </style>
   <script>
     (function () {
@@ -311,8 +405,8 @@
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <!-- ==================== LOGIN SCREEN ==================== -->
-  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: var(--p-ground);">
-    <div class="w-full max-w-sm">
+  <div id="loginScreen" class="fixed inset-0 z-50 overflow-y-auto flex justify-center p-4" style="background: var(--p-ground);">
+    <div class="w-full max-w-sm my-auto">
       <div class="p-card p-6 sm:p-7" style="box-shadow: var(--p-shadow-modal);">
         <div class="flex items-start justify-between mb-6">
           <div>
@@ -324,7 +418,7 @@
             </div>
             <p class="text-xs" style="color: var(--p-text-muted);">Masuk untuk mengelola perangkat pintu.</p>
           </div>
-          <button type="button" onclick="toggleTheme()" class="p-btn p-btn-ghost px-2 py-1.5" title="Ubah tema">
+          <button type="button" onclick="toggleTheme()" aria-label="Ubah tema gelap atau terang" class="p-btn p-btn-ghost icon-button px-2 py-1.5" title="Ubah tema">
             <i class="theme-icon pi pi-moon text-sm"></i>
           </button>
         </div>
@@ -351,9 +445,9 @@
         <details class="mt-5 pt-4 border-t text-xs" style="border-color: var(--p-border); color: var(--p-text-muted);">
           <summary class="cursor-pointer select-none font-medium" style="color: var(--p-text-secondary);">Akun bawaan</summary>
           <div class="mt-2.5 space-y-1.5 font-mono text-[11px]">
-            <div class="flex justify-between"><span>admin / CHANGE_ME_ADMIN_PASSWORD</span><span style="color: var(--p-text-muted);">Super Admin</span></div>
-            <div class="flex justify-between"><span>admin-pusat / CHANGE_ME_SITE_PASSWORD</span><span style="color: var(--p-text-muted);">Site Admin</span></div>
-            <div class="flex justify-between"><span>viewer / CHANGE_ME_VIEWER_PASSWORD</span><span style="color: var(--p-text-muted);">Read-Only</span></div>
+            <div class="flex justify-between"><span>admin / admin123</span><span style="color: var(--p-text-muted);">Super Admin</span></div>
+            <div class="flex justify-between"><span>admin-pusat / pusat123</span><span style="color: var(--p-text-muted);">Site Admin</span></div>
+            <div class="flex justify-between"><span>viewer / read123</span><span style="color: var(--p-text-muted);">Read-Only</span></div>
           </div>
         </details>
       </div>
@@ -435,7 +529,7 @@
       </div>
     </div>
     <div class="flex items-center gap-1 shrink-0">
-      <button type="button" onclick="toggleTheme()" class="p-btn p-btn-ghost !min-h-[34px] w-9" title="Ubah tema">
+      <button type="button" onclick="toggleTheme()" aria-label="Ubah tema gelap atau terang" class="p-btn p-btn-ghost icon-button !min-h-[34px] w-9" title="Ubah tema">
         <i class="theme-icon pi pi-moon text-sm"></i>
       </button>
       <button type="button" onclick="logout()" class="p-btn p-btn-ghost !min-h-[34px] w-9" title="Keluar">
@@ -756,12 +850,12 @@
             </div>
             <div>
               <label for="fwServerUrl" class="block text-xs font-medium mb-1.5" style="color: var(--p-text-secondary);">URL Server</label>
-              <input id="fwServerUrl" type="text" oninput="saveFwPref(); renderFirmwareCode()" placeholder="http://192.168.1.100:3000"
+              <input id="fwServerUrl" type="text" oninput="saveFwPref(); renderFirmwareCode()" placeholder="http://192.168.100.100:3000"
                 class="p-input w-full px-3 py-2 font-mono text-xs" />
             </div>
             <div>
               <label for="fwWifiSsid" class="block text-xs font-medium mb-1.5" style="color: var(--p-text-secondary);">WiFi SSID</label>
-              <input id="fwWifiSsid" type="text" oninput="saveFwPref(); renderFirmwareCode()" placeholder="YOUR_WIFI_SSID"
+              <input id="fwWifiSsid" type="text" oninput="saveFwPref(); renderFirmwareCode()" placeholder="senayana"
                 class="p-input w-full px-3 py-2" />
             </div>
             <div>
@@ -771,14 +865,14 @@
             </div>
             <div>
               <label for="fwApiKey" class="block text-xs font-medium mb-1.5" style="color: var(--p-text-secondary);">Device API Key</label>
-              <input id="fwApiKey" type="text" oninput="renderFirmwareCode()" placeholder="CHANGE_ME_DEVICE_API_KEY"
+              <input id="fwApiKey" type="text" oninput="renderFirmwareCode()" placeholder="rahasia-esp32-key-2026"
                 class="p-input w-full px-3 py-2 font-mono text-xs" />
             </div>
           </div>
 
           <div id="fwLocalhostWarn" class="hidden px-3 py-2 rounded-md text-xs flex items-center gap-2" style="background: var(--p-warn-bg); color: var(--p-warn-text); border: 1px solid var(--p-warn-border);">
             <i class="pi pi-info-circle shrink-0"></i>
-            <span>URL saat ini memakai <code class="font-mono">localhost</code>. Ganti ke IP server di jaringan lokal (misal <code class="font-mono">http://192.168.1.100:3000</code>) agar ESP32 dapat terhubung.</span>
+            <span>URL saat ini memakai <code class="font-mono">localhost</code>. Ganti ke IP server di jaringan lokal (misal <code class="font-mono">http://192.168.100.100:3000</code>) agar ESP32 dapat terhubung.</span>
           </div>
 
           <div id="fwS3Notice" class="hidden px-3 py-2.5 rounded-md text-xs space-y-1" style="background: var(--p-info-bg); color: var(--p-info-text); border: 1px solid var(--p-info-border);">
@@ -790,12 +884,18 @@
           <div class="pt-3 border-t" style="border-color: var(--p-border);">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span class="text-xs font-medium" style="color: var(--p-text-secondary);">Konfigurasi Pin GPIO</span>
-              <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
-                <input id="fwEnableExit" type="checkbox" checked onchange="saveFwPref(); renderFirmwareCode()" class="h-3.5 w-3.5 accent-emerald-500" />
-                <span>Sertakan Tombol Exit</span>
-              </label>
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
+                  <input id="fwEnableExit" type="checkbox" checked onchange="saveFwPref(); renderFirmwareCode()" class="h-3.5 w-3.5 accent-emerald-500" />
+                  <span>Sertakan Tombol Exit</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
+                  <input id="fwEnableSound" type="checkbox" onchange="saveFwPref(); renderFirmwareCode(); syncSchematicFisikUrl()" class="h-3.5 w-3.5 accent-lime-500" />
+                  <span>Sertakan Sensor Suara (SEN-0014)</span>
+                </label>
+              </div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
               <div>
                 <label class="block text-[11px] mb-1" style="color: var(--p-text-muted);">Pin Relay</label>
                 <input id="fwPinRelay" type="number" min="0" max="39" value="4" oninput="saveFwPref(); renderFirmwareCode()" class="p-input w-full px-2.5 py-1.5 font-mono text-xs" />
@@ -818,6 +918,10 @@
               <div>
                 <label class="block text-[11px] mb-1" style="color: var(--p-text-muted);">Pin Tombol Exit</label>
                 <input id="fwPinExit" type="number" min="0" max="39" value="27" oninput="saveFwPref(); renderFirmwareCode()" class="p-input w-full px-2.5 py-1.5 font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] mb-1" style="color: var(--p-text-muted);">Sensor Suara (DO)</label>
+                <input id="fwPinSound" type="number" min="0" max="39" value="32" oninput="saveFwPref(); renderFirmwareCode()" class="p-input w-full px-2.5 py-1.5 font-mono text-xs" />
               </div>
             </div>
           </div>
@@ -872,12 +976,32 @@
               <p class="text-xs mt-0.5" style="color: var(--p-text-muted);">Panduan visual lengkap Box Panel (PSU, LM2596, WAGO PCT Hub, Relay, Shifter) ➔ Kabel Cat6 ➔ WAGO SPL Pintu + Dioda 1N4007.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="schPsuNoPcb" onclick="setSchematicMountMode('nopcb')" class="p-btn p-btn-primary !min-h-[30px] px-3 text-xs">Tanpa PCB (Expansion Screw)</button>
+              <button type="button" id="schPsuWithPcb" onclick="setSchematicMountMode('pcb')" class="p-btn p-btn-secondary !min-h-[30px] px-3 text-xs">Pakai PCB (8×12 cm)</button>
+              <span class="mx-1 text-slate-600">|</span>
+              <button type="button" id="schLockEm2" onclick="setSchematicLockMode('em2')" class="p-btn p-btn-primary !min-h-[30px] px-3 text-xs">EM Lock (2 Kabel)</button>
+              <button type="button" id="schLockBolt5" onclick="setSchematicLockMode('bolt5')" class="p-btn p-btn-secondary !min-h-[30px] px-3 text-xs">Bolt Lock (5 Kabel)</button>
+              <span class="mx-1 text-slate-600">|</span>
               <button type="button" id="schTabCp2102" onclick="setSchematicViewMode('cp2102')" class="p-btn p-btn-primary !min-h-[30px] px-3 text-xs">ESP32 CP2102</button>
               <button type="button" id="schTabS3" onclick="setSchematicViewMode('s3')" class="p-btn p-btn-secondary !min-h-[30px] px-3 text-xs">ESP32-S3</button>
               <button type="button" id="schTabBoth" onclick="setSchematicViewMode('both')" class="p-btn p-btn-secondary !min-h-[30px] px-3 text-xs">Bandingkan Keduanya</button>
+              <span class="mx-1 text-slate-600">|</span>
+              <button type="button" id="schToggleFisik" onclick="toggleSchematicFisik()" class="p-btn p-btn-secondary !min-h-[30px] px-3 text-xs">📐 Skematik 1:1 Fisik (Semua Board &amp; Lock)</button>
+              <a id="schFisikFullLink" href="/schematic-fisik.html" target="_blank" class="p-btn p-btn-secondary !min-h-[30px] px-2.5 text-xs" title="Buka Skematik 1:1 Fisik di Tab Baru">↗ Layar Penuh</a>
             </div>
           </div>
-          <div id="fwSchematicContainer" class="space-y-4"></div>
+          <div id="fwSchematicFisikBox" class="hidden rounded-xl border overflow-hidden" style="border-color: var(--p-border);">
+            <iframe id="fwSchematicFisikFrame" title="Skematik 1:1 Hardware Fisik" class="w-full h-[820px] border-0 bg-[#0b0f19]"></iframe>
+          </div>
+          <div id="fwWireInspector" class="rounded-lg border px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2" style="background: rgba(15, 23, 42, 0.85); border-color: #334155;">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded font-mono text-[10.5px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">ARAH KABEL</span>
+              <span id="fwWireInspectorText" class="text-slate-200">Arahkan kursor (hover) atau klik pada garis kabel mana saja untuk melihat asal ➔ tujuan kabelnya.</span>
+            </div>
+            <span class="text-[11px] text-slate-400">Klik tombol <strong>Perbesar &amp; Zoom</strong> untuk inspeksi detail.</span>
+          </div>
+          <div id="fwPsuSchematicContainer" class="space-y-4"></div>
+          <div id="fwSchematicContainer" class="hidden"></div>
         </div>
 
         <!-- Visual Interactive PCB Double Layer Assembly Guide (Beginner Friendly) -->
@@ -988,7 +1112,7 @@
   </div>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t px-2 py-1.5" style="background: var(--p-card); border-color: var(--p-border);">
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t px-2 py-1.5" style="background: var(--p-card); border-color: var(--p-border);">
     <div id="mobileBottomNavGrid" class="grid grid-cols-4 gap-1">
       <button onclick="switchPage('doors')" data-page-btn="doors" class="mobile-tab">
         <i class="pi pi-sliders-h text-base"></i><span>Pintu</span>
@@ -1298,9 +1422,35 @@
     </div>
   </div>
 
+  <!-- MODAL: ZOOM & HOVER INSPEKTOR SCHEMATIC -->
+  <div id="svgZoomModal" class="hidden fixed inset-0 z-50 bg-black/85 flex flex-col p-2 sm:p-4">
+    <div class="p-card w-full h-full flex flex-col overflow-hidden" style="background: #0b1222; border-color: #334155;">
+      <div class="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 shrink-0" style="border-color: #1e293b; background: #0f172a;">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-search-plus text-sky-400 text-sm"></i>
+          <span id="svgZoomTitle" class="text-xs sm:text-sm font-semibold text-slate-100">Inspeksi Gambar Schematic</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="adjustSvgZoom(-0.2)" class="p-btn p-btn-secondary !min-h-[28px] px-2.5 text-xs">- Zoom</button>
+          <span id="svgZoomPct" class="px-2 text-xs font-mono text-sky-300">100%</span>
+          <button type="button" onclick="adjustSvgZoom(0.2)" class="p-btn p-btn-secondary !min-h-[28px] px-2.5 text-xs">+ Zoom</button>
+          <button type="button" onclick="resetSvgZoom()" class="p-btn p-btn-secondary !min-h-[28px] px-2.5 text-xs">Reset</button>
+          <button type="button" onclick="closeSvgZoomModal()" class="p-btn p-btn-danger !min-h-[28px] px-3 text-xs">Tutup</button>
+        </div>
+      </div>
+      <div id="svgZoomWireBar" class="px-4 py-2 border-b text-xs flex flex-wrap items-center gap-2 shrink-0" style="border-color: #1e293b; background: #111827;">
+        <span class="px-2 py-0.5 rounded font-mono text-[10.5px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">HOVER / KLIK KABEL</span>
+        <span id="svgZoomWireInfo" class="text-slate-200">Arahkan kursor ke garis kabel untuk melihat jalur &amp; fungsinya. Gunakan scroll mouse atau tombol +/- untuk zoom.</span>
+      </div>
+      <div id="svgZoomViewport" class="flex-1 overflow-auto p-4 flex items-start justify-center" style="background: #070b14;">
+        <div id="svgZoomStage" style="transform-origin: top left; transition: transform 0.1s ease;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: BUKA PINTU PAKAI KAMERA (DOCKER WEB-BASED FACE RECOGNITION) -->
-  <div id="faceUnlockModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
-    <div class="p-card w-full max-w-2xl p-4 sm:p-5 space-y-3.5 max-h-[94vh] flex flex-col">
+  <div id="faceUnlockModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-2 sm:p-4">
+    <div class="p-card w-full max-w-4xl p-3 sm:p-5 space-y-3 max-h-[96vh] flex flex-col">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b shrink-0" style="border-color: var(--p-border);">
         <div class="flex items-center gap-2.5">
           <div class="h-9 w-9 rounded-lg flex items-center justify-center shrink-0" style="background: var(--p-info-bg); color: var(--p-info-text); border: 1px solid var(--p-info-border);">
@@ -1333,7 +1483,7 @@
         </div>
 
         <!-- Live Camera & Bounding Box Overlay -->
-        <div class="relative rounded-xl overflow-hidden bg-slate-950 border aspect-video max-h-[340px] w-full mx-auto flex items-center justify-center" style="border-color: var(--p-border);">
+        <div class="relative rounded-xl overflow-hidden bg-slate-950 border h-[54vh] min-h-[360px] sm:h-[62vh] max-h-[680px] w-full mx-auto flex items-center justify-center" style="border-color: var(--p-border);">
           <video id="faceUnlockVideo" autoplay playsinline muted class="w-full h-full object-cover" style="transform: scaleX(-1);"></video>
           <canvas id="faceUnlockOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
 
@@ -1431,7 +1581,7 @@
           </div>
 
           <div id="faceEnrollCameraBox" class="hidden space-y-2">
-            <div class="relative rounded-lg overflow-hidden bg-slate-950 aspect-video max-h-52 mx-auto">
+            <div class="relative rounded-lg overflow-hidden bg-slate-950 h-[42vh] min-h-[280px] max-h-[460px] w-full mx-auto">
               <video id="faceEnrollVideo" autoplay playsinline muted class="w-full h-full object-cover" style="transform: scaleX(-1);"></video>
             </div>
             <div class="flex justify-center gap-2">
@@ -1504,6 +1654,44 @@
     const loginForm = document.getElementById('loginForm');
     const loginError = document.getElementById('loginError');
 
+    (() => {
+      let lastOverlay = null;
+      const mobileNav = document.getElementById('mobileBottomNav');
+      const isField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+      const adjustForKeyboard = () => {
+        const vv = window.visualViewport;
+        const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+        const active = document.activeElement;
+        const kbOpen = kbHeight > 40 || (isField(active) && window.innerWidth < 1024);
+        if (mobileNav) mobileNav.style.display = kbOpen && kbHeight > 40 ? 'none' : '';
+        const overlay = active ? active.closest('.fixed.inset-0.z-50:not(#svgZoomModal)') : null;
+        if (lastOverlay && lastOverlay !== overlay) lastOverlay.style.paddingBottom = '';
+        lastOverlay = overlay;
+        if (overlay) {
+          overlay.style.paddingBottom = kbHeight > 40 ? `${Math.round(kbHeight + 24)}px` : '';
+          document.body.style.paddingBottom = '';
+        } else {
+          document.body.style.paddingBottom = kbHeight > 40 ? `${Math.round(kbHeight + 24)}px` : '';
+        }
+        if (isField(active)) {
+          setTimeout(() => active.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+        }
+      };
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', adjustForKeyboard);
+        window.visualViewport.addEventListener('scroll', adjustForKeyboard);
+      }
+      document.addEventListener('focusin', (e) => {
+        if (isField(e.target)) {
+          setTimeout(() => {
+            adjustForKeyboard();
+            e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 220);
+        }
+      });
+      document.addEventListener('focusout', () => setTimeout(adjustForKeyboard, 120));
+    })();
+
     // ==================== HELPERS ====================
     function esc(str) {
       return String(str ?? '')
@@ -1531,8 +1719,10 @@
         info: 'pi-info-circle text-sky-500'
       };
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto px-3.5 py-2.5 rounded-lg border shadow-md flex items-center gap-2.5 text-xs font-medium transition-opacity duration-200';
+      const animClass = type === 'success' ? 'is-success' : type === 'error' ? 'is-error' : '';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-md flex items-center gap-2.5 text-sm font-medium transition-opacity duration-200 ${animClass}`;
       el.style = styles[type] || styles.info;
+      el.addEventListener('animationend', () => { el.classList.remove('is-success', 'is-error'); });
       el.innerHTML = `<i class="pi ${icons[type] || icons.info} text-sm shrink-0"></i><span>${esc(message)}</span>`;
       container.appendChild(el);
       setTimeout(() => {
@@ -3233,15 +3423,17 @@
       fwInitialized = true;
       const saved = JSON.parse(localStorage.getItem('access_fw_prefs') || '{}');
       document.getElementById('fwServerUrl').value = saved.serverUrl || window.location.origin;
-      document.getElementById('fwWifiSsid').value = saved.wifiSsid ?? 'YOUR_WIFI_SSID';
+      document.getElementById('fwWifiSsid').value = saved.wifiSsid ?? 'senayana';
       document.getElementById('fwWifiPass').value = saved.wifiPass ?? '';
-      document.getElementById('fwApiKey').value = state.deviceApiKey || 'CHANGE_ME_DEVICE_API_KEY';
+      document.getElementById('fwApiKey').value = state.deviceApiKey || 'rahasia-esp32-key-2026';
       document.getElementById('fwPinRelay').value = saved.pinRelay ?? 4;
       document.getElementById('fwRelayLogic').value = saved.relayLogic || 'HIGH';
       document.getElementById('fwPinD0').value = saved.pinD0 ?? 18;
       document.getElementById('fwPinD1').value = saved.pinD1 ?? 19;
       document.getElementById('fwPinExit').value = saved.pinExit ?? 27;
       document.getElementById('fwEnableExit').checked = saved.enableExit !== false;
+      document.getElementById('fwPinSound').value = saved.pinSound ?? 32;
+      document.getElementById('fwEnableSound').checked = saved.enableSound === true;
     }
 
     function saveFwPref() {
@@ -3254,7 +3446,9 @@
         pinD0: Number(document.getElementById('fwPinD0').value) || 18,
         pinD1: Number(document.getElementById('fwPinD1').value) || 19,
         pinExit: Number(document.getElementById('fwPinExit').value) || 27,
-        enableExit: document.getElementById('fwEnableExit').checked
+        enableExit: document.getElementById('fwEnableExit').checked,
+        pinSound: Number(document.getElementById('fwPinSound').value) || 32,
+        enableSound: document.getElementById('fwEnableSound').checked
       };
       localStorage.setItem('access_fw_prefs', JSON.stringify(prefs));
     }
@@ -3285,6 +3479,7 @@
       switchPage('firmware');
       renderFirmwareCode();
       renderFirmwareSchematic();
+      syncSchematicFisikUrl();
     }
 
     function onFirmwareBoardChange() {
@@ -3296,11 +3491,13 @@
         document.getElementById('fwPinD0').value = 5;
         document.getElementById('fwPinD1').value = 6;
         document.getElementById('fwPinExit').value = 15;
+        document.getElementById('fwPinSound').value = 18;
       } else {
         document.getElementById('fwPinRelay').value = 4;
         document.getElementById('fwPinD0').value = 18;
         document.getElementById('fwPinD1').value = 19;
         document.getElementById('fwPinExit').value = 27;
+        document.getElementById('fwPinSound').value = 32;
       }
       saveFwPref();
       renderFirmwareCode();
@@ -3308,6 +3505,59 @@
     }
 
     let activeSchematicMode = 'cp2102';
+    let activeSchematicMountMode = 'nopcb';
+    let activeSchematicLockMode = 'em2';
+    let currentSvgZoom = 1;
+
+    function getSchematicFisikUrl() {
+      const b = activeSchematicMode === 's3' ? 's3' : 'cp2102';
+      const l = activeSchematicLockMode === 'bolt5' ? 'bolt5' : 'em2';
+      const snd = document.getElementById('fwEnableSound')?.checked ? '&sound=1' : '';
+      return `/schematic-fisik.html?board=${b}&lock=${l}${snd}`;
+    }
+
+    function syncSchematicFisikUrl() {
+      const url = getSchematicFisikUrl();
+      const link = document.getElementById('schFisikFullLink');
+      if (link) link.setAttribute('href', url);
+      const box = document.getElementById('fwSchematicFisikBox');
+      const frame = document.getElementById('fwSchematicFisikFrame');
+      if (box && frame && !box.classList.contains('hidden')) {
+        frame.setAttribute('src', url);
+      }
+    }
+
+    function setSchematicLockMode(mode) {
+      activeSchematicLockMode = mode === 'bolt5' ? 'bolt5' : 'em2';
+      const emBtn = document.getElementById('schLockEm2');
+      const boltBtn = document.getElementById('schLockBolt5');
+      if (emBtn) emBtn.className = `p-btn !min-h-[30px] px-3 text-xs ${activeSchematicLockMode === 'em2' ? 'p-btn-primary' : 'p-btn-secondary'}`;
+      if (boltBtn) boltBtn.className = `p-btn !min-h-[30px] px-3 text-xs ${activeSchematicLockMode === 'bolt5' ? 'p-btn-primary' : 'p-btn-secondary'}`;
+      renderPsuSchematic();
+      syncSchematicFisikUrl();
+    }
+
+    function toggleSchematicFisik() {
+      const box = document.getElementById('fwSchematicFisikBox');
+      const frame = document.getElementById('fwSchematicFisikFrame');
+      const btn = document.getElementById('schToggleFisik');
+      if (!box || !frame) return;
+      const willShow = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !willShow);
+      if (willShow) syncSchematicFisikUrl();
+      if (btn) {
+        btn.className = `p-btn !min-h-[30px] px-3 text-xs ${willShow ? 'p-btn-primary' : 'p-btn-secondary'}`;
+      }
+    }
+
+    function setSchematicMountMode(mode) {
+      activeSchematicMountMode = mode === 'pcb' ? 'pcb' : 'nopcb';
+      const noBtn = document.getElementById('schPsuNoPcb');
+      const pcbBtn = document.getElementById('schPsuWithPcb');
+      if (noBtn) noBtn.className = `p-btn !min-h-[30px] px-3 text-xs ${activeSchematicMountMode === 'nopcb' ? 'p-btn-primary' : 'p-btn-secondary'}`;
+      if (pcbBtn) pcbBtn.className = `p-btn !min-h-[30px] px-3 text-xs ${activeSchematicMountMode === 'pcb' ? 'p-btn-primary' : 'p-btn-secondary'}`;
+      renderPsuSchematic();
+    }
 
     function setSchematicViewMode(mode) {
       activeSchematicMode = ['cp2102', 's3', 'both'].includes(mode) ? mode : 'cp2102';
@@ -3319,7 +3569,110 @@
         }
       });
       renderFirmwareSchematic();
+      syncSchematicFisikUrl();
     }
+
+    function bindWireHoverEvents(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('svg').forEach((svg) => {
+        const wires = svg.querySelectorAll('.sch-wire');
+        if (!wires.length) return;
+        const setBanner = (wireEl) => {
+          const name = wireEl.getAttribute('data-wire') || 'Kabel';
+          const desc = wireEl.getAttribute('data-desc') || '';
+          const msg = desc ? `${name} — ${desc}` : name;
+          const inlineEl = document.getElementById('fwWireInspectorText');
+          const modalEl = document.getElementById('svgZoomWireInfo');
+          if (inlineEl) inlineEl.textContent = msg;
+          if (modalEl) modalEl.textContent = msg;
+        };
+        wires.forEach((w) => {
+          w.addEventListener('mouseenter', () => {
+            wires.forEach((x) => x.classList.remove('is-active'));
+            w.classList.add('is-active');
+            svg.classList.add('has-wire-hover');
+            setBanner(w);
+          });
+          w.addEventListener('mouseleave', () => {
+            w.classList.remove('is-active');
+            svg.classList.remove('has-wire-hover');
+          });
+          w.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const already = w.classList.contains('is-active');
+            wires.forEach((x) => x.classList.remove('is-active'));
+            if (already) {
+              svg.classList.remove('has-wire-hover');
+            } else {
+              w.classList.add('is-active');
+              svg.classList.add('has-wire-hover');
+              setBanner(w);
+            }
+          });
+        });
+        svg.addEventListener('click', () => {
+          wires.forEach((x) => x.classList.remove('is-active'));
+          svg.classList.remove('has-wire-hover');
+        });
+      });
+    }
+
+    function openSvgZoomModal(svgId, title = 'Inspeksi Gambar Schematic') {
+      const srcSvg = document.getElementById(svgId);
+      const modal = document.getElementById('svgZoomModal');
+      const stage = document.getElementById('svgZoomStage');
+      const titleEl = document.getElementById('svgZoomTitle');
+      if (!srcSvg || !modal || !stage) return;
+
+      if (titleEl) titleEl.textContent = title;
+      const clone = srcSvg.cloneNode(true);
+      clone.removeAttribute('id');
+      const vb = (srcSvg.getAttribute('viewBox') || '0 0 1200 650').split(/\s+/).map(Number);
+      const w = vb[2] || 1200;
+      const h = vb[3] || 650;
+      clone.setAttribute('width', String(w));
+      clone.setAttribute('height', String(h));
+      clone.style.minWidth = '0';
+      clone.style.width = `${w}px`;
+      clone.style.height = `${h}px`;
+
+      stage.innerHTML = '';
+      stage.appendChild(clone);
+      currentSvgZoom = 1;
+      applySvgZoom();
+      bindWireHoverEvents(stage);
+      modal.classList.remove('hidden');
+    }
+
+    function applySvgZoom() {
+      const stage = document.getElementById('svgZoomStage');
+      const pct = document.getElementById('svgZoomPct');
+      if (stage) stage.style.transform = `scale(${currentSvgZoom})`;
+      if (pct) pct.textContent = `${Math.round(currentSvgZoom * 100)}%`;
+    }
+
+    function adjustSvgZoom(delta) {
+      currentSvgZoom = Math.max(0.5, Math.min(3.0, Number((currentSvgZoom + delta).toFixed(2))));
+      applySvgZoom();
+    }
+
+    function resetSvgZoom() {
+      currentSvgZoom = 1;
+      applySvgZoom();
+    }
+
+    function closeSvgZoomModal() {
+      document.getElementById('svgZoomModal')?.classList.add('hidden');
+    }
+
+    document.addEventListener('wheel', (e) => {
+      const modal = document.getElementById('svgZoomModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        adjustSvgZoom(e.deltaY < 0 ? 0.15 : -0.15);
+      }
+    }, { passive: false });
 
     function exportDiagramSvg(svgId, filenameBase, format = 'png') {
       const svgEl = document.getElementById(svgId);
@@ -3400,6 +3753,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-mono text-slate-400 mr-1">${cfg.env}</span>
+              <button type="button" onclick="openSvgZoomModal('${svgId}', 'Schematic Full WAGO — ${cfg.code}')" class="p-btn p-btn-primary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-search-plus text-[10px]"></i> Perbesar &amp; Zoom</button>
               <button type="button" onclick="exportDiagramSvg('${svgId}', 'schematic_wago_${cfg.id}', 'png')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-download text-[10px]"></i> Export PNG</button>
               <button type="button" onclick="exportDiagramSvg('${svgId}', 'schematic_wago_${cfg.id}', 'svg')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]">SVG</button>
             </div>
@@ -3587,7 +3941,233 @@
         ? configs
         : configs.filter(c => c.id === activeSchematicMode);
       container.innerHTML = shown.map(buildSchematicSvgCard).join('');
+      bindWireHoverEvents(container);
+      renderPsuSchematic();
       renderPcbGuide();
+    }
+
+    function renderPsuSchematic() {
+      const container = document.getElementById('fwPsuSchematicContainer');
+      if (!container) return;
+      const isS3 = activeSchematicMode === 's3' || (activeSchematicMode === 'both' && document.getElementById('fwBoardTypeSelect')?.value === 'ESP32_S3');
+      const isPcb = activeSchematicMountMode === 'pcb';
+      const isBolt5 = activeSchematicLockMode === 'bolt5';
+      const p = isS3
+        ? { board: 'ESP32-S3 (44-Pin)', slug: 's3', d0: 'GPIO 5', d1: 'GPIO 6', beep: 'GPIO 7', led: 'GPIO 16', exit: 'GPIO 15', relay: 'GPIO 4', p5v: '5V IN', sensor: 'GPIO 17' }
+        : { board: 'ESP32 CP2102', slug: 'cp2102', d0: 'GPIO 18', d1: 'GPIO 19', beep: 'GPIO 23', led: 'GPIO 25', exit: 'GPIO 27', relay: 'GPIO 4', p5v: 'VIN (5V)', sensor: 'GPIO 33' };
+      const svgId = `svgPsu_${activeSchematicMountMode}_${activeSchematicLockMode}_${p.slug}`;
+      const titleMode = `${isPcb ? 'Pakai PCB 8×12 cm' : 'Tanpa PCB (Expansion Screw)'} · ${isBolt5 ? 'Bolt Lock 5 Kabel' : 'EM Lock 2 Kabel'}`;
+
+      container.innerHTML = `
+        <div class="rounded-xl border p-3 space-y-2.5" style="background: #0b1222; border-color: ${isPcb ? '#10b981' : '#38bdf8'};">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold" style="background: ${isPcb ? 'rgba(16,185,129,0.18)' : 'rgba(56,189,248,0.18)'}; color: ${isPcb ? '#6ee7b7' : '#7dd3fc'}; border: 1px solid ${isPcb ? '#10b981' : '#38bdf8'};">${isPcb ? 'MODE PCB 8×12 CM' : 'MODE TANPA PCB'}</span>
+              <span class="text-xs font-semibold text-slate-100">Skema PSU 220V AC ➔ 12V/5V DC &amp; Jalur Lengkap (${p.board})</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openSvgZoomModal('${svgId}', 'Skema PSU Lengkap — ${titleMode} (${p.board})')" class="p-btn p-btn-primary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-search-plus text-[10px]"></i> Perbesar &amp; Zoom</button>
+              <button type="button" onclick="exportDiagramSvg('${svgId}', 'skema_psu_${activeSchematicMountMode}_${p.slug}', 'png')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-download text-[10px]"></i> Export PNG</button>
+              <button type="button" onclick="exportDiagramSvg('${svgId}', 'skema_psu_${activeSchematicMountMode}_${p.slug}', 'svg')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]">SVG</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <svg id="${svgId}" viewBox="0 0 1360 720" class="w-full min-w-[960px] h-auto">
+              <rect x="0" y="0" width="1360" height="720" rx="14" fill="#090e1a" />
+              <text x="680" y="30" text-anchor="middle" fill="#e2e8f0" font-size="13.5" font-weight="bold" font-family="monospace">
+                SKEMA DAYA PSU 220V AC ➔ 12V/5V DC + KONTROL PINTU (${titleMode.toUpperCase()} · ${p.board})
+              </text>
+
+              <!-- ZONA 1: LISTRIK PLN & PSU 12V (KIRI) -->
+              <rect x="18" y="46" width="320" height="632" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="5 4" />
+              <text x="178" y="68" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">1. SUMBER LISTRIK &amp; PSU 12V</text>
+
+              <!-- Steker PLN 220V -->
+              <rect x="36" y="84" width="284" height="94" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8" />
+              <text x="178" y="106" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="bold">COLOKAN LISTRIK PLN 220V AC</text>
+              <text x="52" y="130" fill="#fca5a5" font-size="10.5" font-family="monospace">L (Fasa / Coklat) ➔ Skun 1.25-4</text>
+              <text x="52" y="150" fill="#93c5fd" font-size="10.5" font-family="monospace">N (Netral / Biru) ➔ Skun 1.25-4</text>
+              <text x="52" y="168" fill="#86efac" font-size="10.5" font-family="monospace">G (Ground / Kng)  ➔ Skun 1.25-4</text>
+
+              <!-- PSU 12V Jaring -->
+              <rect x="36" y="214" width="284" height="196" rx="8" fill="#172033" stroke="#ef4444" stroke-width="2" />
+              <text x="178" y="236" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">PSU 12V DC JARING (3A–5A)</text>
+              <text x="178" y="253" text-anchor="middle" fill="#94a3b8" font-size="9.5">Semua baut PSU pakai Skun 1.25-4</text>
+              <line x1="48" y1="264" x2="308" y2="264" stroke="#334155" />
+              <text x="52" y="286" fill="#fde047" font-size="10.5" font-family="monospace">Baut L / N / FG  ◀── Kabel AC 220V</text>
+              <text x="52" y="314" fill="#f87171" font-size="11" font-weight="bold" font-family="monospace">Baut +V (+12V) ──➔ Hub +12V</text>
+              <text x="52" y="338" fill="#cbd5e1" font-size="11" font-weight="bold" font-family="monospace">Baut -V (GND)  ──➔ Hub GND</text>
+              <rect x="50" y="356" width="256" height="40" rx="6" fill="#0b1220" stroke="#475569" />
+              <text x="178" y="373" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="bold">Jika pakai Adaptor DC biasa (12V 3A):</text>
+              <text x="178" y="388" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Potong jack / pakai DC Female ➔ +12V &amp; GND</text>
+
+              <!-- LM2596 Step-Down -->
+              <rect x="36" y="446" width="284" height="150" rx="8" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2" />
+              <text x="178" y="468" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="bold">STEP-DOWN LM2596 (12V ➔ 5V)</text>
+              <text x="178" y="485" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="bold">PUTAR BAUT KUNINGAN KE 5.0V DULU!</text>
+              <text x="52" y="512" fill="#fca5a5" font-size="10.5" font-family="monospace">IN+  ◀── +12V dari Hub</text>
+              <text x="52" y="534" fill="#cbd5e1" font-size="10.5" font-family="monospace">IN-  ◀── GND dari Hub</text>
+              <text x="52" y="560" fill="#fdba74" font-size="10.5" font-weight="bold" font-family="monospace">OUT+ ──➔ +5V (ESP32, Relay, HV)</text>
+              <text x="52" y="582" fill="#cbd5e1" font-size="10.5" font-family="monospace">OUT- ──➔ Gabung ke Hub GND</text>
+
+              <!-- ZONA 2: HUB & PANEL KONTROL (TENGAH) -->
+              <rect x="366" y="46" width="540" height="632" rx="10" fill="#0f172a" stroke="${isPcb ? '#10b981' : '#38bdf8'}" stroke-dasharray="5 4" />
+              <text x="636" y="68" text-anchor="middle" fill="${isPcb ? '#6ee7b7' : '#7dd3fc'}" font-size="11" font-weight="bold">
+                2. ${isPcb ? 'PAPANKAN DI PCB 8×12 CM DOUBLE LAYER' : 'TANPA PCB: EXPANSION SCREW + WAGO PCT HUB'}
+              </text>
+
+              <!-- Hub Daya (WAGO PCT atau Bus PCB) -->
+              <rect x="392" y="84" width="488" height="120" rx="8" fill="#1c1917" stroke="#f59e0b" stroke-width="1.8" />
+              <text x="636" y="106" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="bold">
+                ${isPcb ? 'JALUR POWER SISI BAWAH PCB + TERMINAL KF301' : '3 BUAH WAGO PCT HUB (PENGGANTI SOLDER CABANG)'}
+              </text>
+              <text x="410" y="132" fill="#fca5a5" font-size="10.5" font-family="monospace">HUB +12V (PCT-215): PSU +12V ➔ LM2596 IN+ | Relay COM1 | Reader +12V</text>
+              <text x="410" y="156" fill="#fdba74" font-size="10.5" font-family="monospace">HUB +5V  (PCT-215): LM2596 OUT+ ➔ ESP32 ${p.p5v} | Relay DC+ | Shifter HV</text>
+              <text x="410" y="180" fill="#cbd5e1" font-size="10.5" font-family="monospace">HUB GND  (PCT-218): Semua GND (-) wajib nyambung ke sini (Common GND)</text>
+
+              <!-- ESP32 + Expansion / PCB -->
+              <rect x="392" y="246" width="246" height="232" rx="8" fill="#1e293b" stroke="${isS3 ? '#f59e0b' : '#38bdf8'}" stroke-width="2" />
+              <text x="515" y="268" text-anchor="middle" fill="${isS3 ? '#fbbf24' : '#7dd3fc'}" font-size="11.5" font-weight="bold">${p.board}</text>
+              <text x="515" y="284" text-anchor="middle" fill="#94a3b8" font-size="9.5">
+                ${isPcb ? 'Colok ke Female Header di PCB' : 'Colok ke Expansion Screw Board'}
+              </text>
+              <g font-family="monospace" font-size="10.5">
+                <text x="408" y="310" fill="#fdba74">${p.p5v} ◀── Hub +5V</text>
+                <text x="408" y="332" fill="#cbd5e1">GND      ◀── Hub GND</text>
+                <text x="408" y="354" fill="#fef08a">3V3 OUT  ──➔ Shifter LV</text>
+                <text x="408" y="378" fill="#6ee7b7">${p.relay}   ──➔ Relay IN1</text>
+                <text x="408" y="400" fill="#86efac">${p.d0} / ${p.d1} ◀── Shifter LV1/LV2</text>
+                <text x="408" y="422" fill="#fde047">${p.beep} / ${p.led} ──➔ LV3 / LV4</text>
+                <text x="408" y="444" fill="#e9d5ff">${p.exit}  ◀── Tombol Exit NO</text>
+                ${isBolt5 ? `<text x="408" y="464" fill="#2dd4bf">${p.sensor} ◀── Sensor Bolt NC</text>` : ''}
+              </g>
+
+              <!-- Level Shifter 4-Ch -->
+              <rect x="664" y="246" width="216" height="232" rx="8" fill="#172033" stroke="#eab308" stroke-width="1.8" />
+              <text x="772" y="268" text-anchor="middle" fill="#fde047" font-size="11.5" font-weight="bold">LEVEL SHIFTER 4-CH</text>
+              <text x="772" y="284" text-anchor="middle" fill="#94a3b8" font-size="9.5">Pelindung 3.3V ↔ 5V</text>
+              <g font-family="monospace" font-size="10">
+                <text x="676" y="308" fill="#fdba74">HV (+5V) ◀── LM2596 OUT+</text>
+                <text x="676" y="326" fill="#fef08a">LV (3V3) ◀── Pin 3V3 ESP32</text>
+                <text x="676" y="344" fill="#cbd5e1">GND      ──➔ Hub GND</text>
+                <line x1="676" y1="354" x2="868" y2="354" stroke="#334155" />
+                <text x="676" y="374" fill="#86efac">LV1↔HV1 : D0 (Hijau)</text>
+                <text x="676" y="396" fill="#f8fafc">LV2↔HV2 : D1 (Putih)</text>
+                <text x="676" y="418" fill="#fde047">LV3↔HV3 : BEEP (Kuning)</text>
+                <text x="676" y="440" fill="#93c5fd">LV4↔HV4 : LED (Biru)</text>
+                <text x="676" y="464" fill="#94a3b8" font-size="9">5V HV dari LM2596, bukan Reader!</text>
+              </g>
+
+              <!-- Modul Relay 5V -->
+              <rect x="392" y="492" width="488" height="154" rx="8" fill="#172033" stroke="#10b981" stroke-width="2" />
+              <text x="636" y="514" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="bold">MODUL RELAY 5V 1-CHANNEL (SAKLAR MAGNET)</text>
+              <text x="636" y="531" text-anchor="middle" fill="#94a3b8" font-size="9.5">Pastikan Jumper di posisi H (Active HIGH)</text>
+              <g font-family="monospace" font-size="10.5">
+                <text x="410" y="560" fill="#fdba74">DC+ : Hub +5V</text>
+                <text x="410" y="584" fill="#cbd5e1">DC- : Hub GND</text>
+                <text x="410" y="608" fill="#6ee7b7">IN1 : ${p.relay} ESP32</text>
+                <text x="640" y="560" fill="#fca5a5">COM1 : Hub +12V</text>
+                <text x="640" y="584" fill="#38bdf8">NC1  : +12V ke Magnet Pintu</text>
+                <text x="640" y="608" fill="#64748b">NO1  : Kosong (Tidak dipakai)</text>
+              </g>
+
+              <!-- ZONA 3: PERANGKAT DI PINTU (KANAN) -->
+              <rect x="936" y="46" width="406" height="632" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="5 4" />
+              <text x="1139" y="68" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">3. KUSEN PINTU (KABEL CAT6 + WAGO SPL)</text>
+
+              <!-- RFID Reader -->
+              <rect x="960" y="84" width="358" height="196" rx="8" fill="#172033" stroke="#10b981" stroke-width="1.8" />
+              <text x="1139" y="106" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="bold">WIEGAND RFID READER (WAGO SPL-5 + SPL-2)</text>
+              <g font-family="monospace" font-size="10.5">
+                <text x="976" y="134" fill="#fca5a5">Merah (+12V) ◀── Hub +12V (Kabel Coklat Cat6)</text>
+                <text x="976" y="158" fill="#cbd5e1">Hitam (GND)  ◀── Hub GND  (Putih-Coklat Cat6)</text>
+                <text x="976" y="182" fill="#86efac">Hijau (D0)   ──➔ Shifter HV1 (Hijau Cat6)</text>
+                <text x="976" y="206" fill="#f8fafc">Putih (D1)   ──➔ Shifter HV2 (Putih-Hj Cat6)</text>
+                <text x="976" y="230" fill="#fde047">Kuning (BZ)  ◀── Shifter HV3 (Oranye Cat6)</text>
+                <text x="976" y="254" fill="#93c5fd">Biru (LED)   ◀── Shifter HV4 (Putih-Orn Cat6)</text>
+              </g>
+
+              <!-- EM Lock / Hanging Bolt Lock + Dioda -->
+              <rect x="960" y="316" width="358" height="196" rx="8" fill="#172033" stroke="#06b6d4" stroke-width="1.8" />
+              <text x="1139" y="338" text-anchor="middle" fill="#67e8f9" font-size="11.5" font-weight="bold">
+                ${isBolt5 ? 'HANGING BOLT LOCK 12V (5 KABEL + SENSOR)' : 'EM LOCK 280KG (2 KABEL) + WAGO SPL-3'}
+              </text>
+              <g font-family="monospace" font-size="10.2">
+                <text x="976" y="364" fill="#38bdf8">1. Merah (+12V) ◀── Relay NC1 (2× Hj Cat6)</text>
+                <text x="976" y="384" fill="#cbd5e1">2. Hitam (GND)  ◀── Hub GND (2× Orn Cat6)</text>
+                ${isBolt5 ? `
+                  <text x="976" y="404" fill="#94a3b8">3. Sensor COM   ──➔ Hub GND (0V)</text>
+                  <text x="976" y="424" fill="#2dd4bf">4. Sensor NC    ──➔ ${p.sensor} ESP32</text>
+                  <text x="976" y="444" fill="#64748b">5. Sensor NO    ──➔ Isolasi (Tidak dipakai)</text>
+                ` : ''}
+              </g>
+              <rect x="976" y="${isBolt5 ? 454 : 410}" width="326" height="${isBolt5 ? 48 : 74}" rx="6" fill="#0f172a" stroke="#f59e0b" />
+              <text x="1139" y="${isBolt5 ? 472 : 430}" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">
+                ${isBolt5 ? '1N4007 (1↔2) | Set Timer Bolt=0s | Jarak Plat ≤8mm' : 'WAJIB PASANG DIODA 1N4007 DI WAGO SPL-3:'}
+              </text>
+              <text x="1139" y="${isBolt5 ? 490 : 450}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-family="monospace">
+                Gelang Perak ➔ +12V (NC1) | Polos ➔ GND
+              </text>
+              ${isBolt5 ? '' : `<text x="1139" y="470" text-anchor="middle" fill="#94a3b8" font-size="9.5">Mencegah lonjakan listrik balik merusak ESP32</text>`}
+
+              <!-- Exit Button -->
+              <rect x="960" y="536" width="358" height="110" rx="8" fill="#172033" stroke="#a855f7" stroke-width="1.8" />
+              <text x="1139" y="558" text-anchor="middle" fill="#d8b4fe" font-size="11.5" font-weight="bold">TOMBOL EXIT DALAM PINTU</text>
+              <g font-family="monospace" font-size="10.5">
+                <text x="976" y="588" fill="#e9d5ff">Terminal NO  ──➔ ${p.exit} ESP32 (Biru Cat6)</text>
+                <text x="976" y="612" fill="#cbd5e1">Terminal COM ──➔ Hub GND (Putih-Biru Cat6)</text>
+                <text x="976" y="634" fill="#94a3b8" font-size="9.5">Tidak perlu lewat Level Shifter</text>
+              </g>
+
+              <!-- ===== JALUR KABEL INTERAKTIF (DEDICATED LANES, ZERO COLLISION) ===== -->
+              <!-- AC 220V -->
+              <path class="sch-wire" data-wire="Kabel Listrik PLN 220V AC (L, N, Ground)" data-desc="Dari colokan PLN 220V masuk ke baut L, N, FG PSU 12V memakai Skun 1.25-4." fill="none" stroke="#f59e0b" stroke-width="3.2" d="M 178 178 L 178 214" />
+              <!-- PSU +12V -> Hub +12V (Koridor antara Zona 1 & 2) -->
+              <path class="sch-wire" data-wire="Jalur +12V Utama dari PSU" data-desc="Dari baut +V PSU 12V menuju Hub +12V (WAGO PCT-215 / Bus PCB) untuk memberi daya LM2596, Relay COM1, dan Reader." fill="none" stroke="#ef4444" stroke-width="3.4" stroke-linejoin="round" d="M 320 310 L 348 310 L 348 128 L 392 128" />
+              <!-- PSU GND -> Hub GND -->
+              <path class="sch-wire" data-wire="Jalur GND (-) Utama dari PSU" data-desc="Dari baut -V PSU 12V menuju Hub GND (WAGO PCT-218). Semua GND wajib disatukan di sini." fill="none" stroke="#94a3b8" stroke-width="3.4" stroke-linejoin="round" d="M 320 334 L 356 334 L 356 176 L 392 176" />
+              <!-- Hub +12V -> LM2596 IN+ -->
+              <path class="sch-wire" data-wire="Input +12V ke LM2596" data-desc="Mengambil 12V dari Hub menuju IN+ modul Step-Down LM2596 agar diturunkan menjadi 5V." fill="none" stroke="#ef4444" stroke-width="2.8" stroke-linejoin="round" d="M 348 310 L 348 508 L 320 508" />
+              <!-- LM2596 OUT+ -> Hub +5V -->
+              <path class="sch-wire" data-wire="Output +5V dari LM2596" data-desc="Keluaran 5.0V LM2596 masuk ke Hub +5V (WAGO PCT-215) untuk ESP32, Relay DC+, dan Shifter HV." fill="none" stroke="#fb923c" stroke-width="3.2" stroke-linejoin="round" d="M 320 556 L 376 556 L 376 152 L 392 152" />
+              <!-- Hub +5V -> ESP32 VIN & Level Shifter HV & Relay DC+ -->
+              <path class="sch-wire" data-wire="Daya +5V ke ESP32 (${p.p5v})" data-desc="Dari Hub +5V (hasil LM2596 5.0V) menuju pin ${p.p5v} ESP32 untuk menyalakan mikrokontroler." fill="none" stroke="#fb923c" stroke-width="2.8" stroke-linejoin="round" d="M 480 204 L 480 246" />
+              <path class="sch-wire" data-wire="Daya +5V ke Level Shifter (HV)" data-desc="WAJIB dari Hub +5V (LM2596 OUT+), BUKAN dari Wiegand Reader! Memberi referensi 5V ke sisi HV Level Shifter." fill="none" stroke="#fb923c" stroke-width="2.8" stroke-linejoin="round" d="M 772 204 L 772 246" />
+              <path class="sch-wire" data-wire="Daya +5V ke Relay (DC+)" data-desc="Dari Hub +5V (LM2596 OUT+) menuju pin DC+ Modul Relay 5V." fill="none" stroke="#fb923c" stroke-width="2.6" stroke-linejoin="round" d="M 392 158 L 380 158 L 380 556 L 392 556" />
+              <!-- ESP32 3V3 -> Shifter LV -->
+              <path class="sch-wire" data-wire="Referensi 3.3V ke Level Shifter (LV)" data-desc="Dari pin 3V3 ESP32 ke pin LV Shifter agar sinyal data Wiegand aman di level 3.3V." fill="none" stroke="#fde047" stroke-width="2.6" stroke-dasharray="5 3" d="M 638 348 L 664 348" />
+              <!-- ESP32 <-> Shifter LV1..LV4 -->
+              <path class="sch-wire" data-wire="Data Wiegand & Buzzer/LED (ESP32 ↔ Shifter)" data-desc="${p.d0}(D0), ${p.d1}(D1), ${p.beep}(BEEP), ${p.led}(LED) terhubung ke LV1–LV4 Level Shifter." fill="none" stroke="#22c55e" stroke-width="3" d="M 638 400 L 664 400" />
+              <!-- ESP32 Relay -> Relay IN1 -->
+              <path class="sch-wire" data-wire="Sinyal Trigger Relay (${p.relay} ➔ IN1)" data-desc="Pin ${p.relay} ESP32 menuju IN1 Modul Relay 5V untuk memutus arus magnet saat pintu dibuka." fill="none" stroke="#34d399" stroke-width="3" d="M 515 478 L 515 492" />
+              <!-- Shifter HV -> Reader (Koridor Zona 2 -> 3) -->
+              <path class="sch-wire" data-wire="Kabel Data Reader via Cat6 (D0, D1, BEEP, LED)" data-desc="Dari Shifter HV1–HV4 melewati kabel Cat6 (Hijau, Putih-Hj, Oranye, Putih-Orn) menuju RFID Reader." fill="none" stroke="#22c55e" stroke-width="3" stroke-linejoin="round" d="M 880 390 L 920 390 L 920 194 L 960 194" />
+              <!-- Hub +12V -> Reader +12V -->
+              <path class="sch-wire" data-wire="Daya +12V ke RFID Reader (Coklat Cat6)" data-desc="Dari Hub +12V langsung menuju kabel Merah (+12V) RFID Reader lewat kawat Coklat Cat6." fill="none" stroke="#ef4444" stroke-width="3" stroke-linejoin="round" d="M 880 128 L 960 128" />
+              <!-- Relay NC1 -> EM Lock +12V -->
+              <path class="sch-wire" data-wire="Daya +12V ke EM Lock (Relay NC1 ➔ 2× Hijau Cat6)" data-desc="Dari Relay NC1 menuju terminal Merah EM Lock. Saat normal arus mengalir (mengunci); saat dibuka relay memutus jalur ini." fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linejoin="round" d="M 880 578 L 922 578 L 922 362 L 960 362" />
+              <!-- Exit -> ESP32 -->
+              <path class="sch-wire" data-wire="Tombol Exit NO (${p.exit} ◀── Biru Cat6)" data-desc="Dari terminal NO Tombol Exit langsung menuju ${p.exit} ESP32 (tidak lewat Shifter)." fill="none" stroke="#c084fc" stroke-width="2.8" stroke-linejoin="round" d="M 960 584 L 912 584 L 912 664 L 580 664 L 580 478" />
+              ${isBolt5 ? `<path class="sch-wire" data-wire="Sensor Pintu Bolt Lock NC (${p.sensor} ◀── Kabel Sensor)" data-desc="Kabel NC sensor Bolt Lock langsung ke ${p.sensor} ESP32 (COM-nya ke GND). Mendeteksi pintu terbuka/tertutup real-time tanpa 12V." fill="none" stroke="#2dd4bf" stroke-width="2.8" stroke-dasharray="6 3" stroke-linejoin="round" d="M 960 422 L 902 422 L 902 652 L 545 652 L 545 478" />` : ''}
+
+              <!-- Legend Bawah -->
+              <rect x="18" y="684" width="1324" height="28" rx="6" fill="#0f172a" stroke="#1e293b" />
+              <g font-size="10.5" font-family="monospace">
+                <circle cx="42" cy="698" r="5" fill="#f59e0b" /><text x="53" y="702" fill="#fcd34d">AC 220V</text>
+                <circle cx="145" cy="698" r="5" fill="#ef4444" /><text x="156" y="702" fill="#fca5a5">+12V DC</text>
+                <circle cx="250" cy="698" r="5" fill="#fb923c" /><text x="261" y="702" fill="#fdba74">+5V LM2596</text>
+                <circle cx="375" cy="698" r="5" fill="#fde047" /><text x="386" y="702" fill="#fef08a">3.3V Logic</text>
+                <circle cx="495" cy="698" r="5" fill="#94a3b8" /><text x="506" y="702" fill="#cbd5e1">GND Bus</text>
+                <circle cx="600" cy="698" r="5" fill="#38bdf8" /><text x="611" y="702" fill="#7dd3fc">Relay NC1 Magnet</text>
+                <circle cx="765" cy="698" r="5" fill="#22c55e" /><text x="776" y="702" fill="#86efac">Data Reader (D0/D1/BZ/LED)</text>
+                <circle cx="995" cy="698" r="5" fill="#c084fc" /><text x="1006" y="702" fill="#e9d5ff">Tombol Exit</text>
+                <circle cx="1125" cy="698" r="5" fill="#34d399" /><text x="1136" y="702" fill="#6ee7b7">Trigger Relay</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+      bindWireHoverEvents(container);
     }
 
     let activePcbLayerMode = 'both';
@@ -3631,7 +4211,8 @@
               <span class="text-xs font-semibold text-emerald-100">Tampak Atas — Posisi Komponen &amp; Arah Kabel (${p.code})</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-mono text-emerald-300/80 mr-1">FR4 7×9 cm / 9×15 cm</span>
+              <span class="text-[11px] font-mono text-emerald-300/80 mr-1">FR4 7×9 cm / 8×12 cm</span>
+              <button type="button" onclick="openSvgZoomModal('svgPcbTop', 'PCB Top Layer — ${p.code}')" class="p-btn p-btn-primary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-search-plus text-[10px]"></i> Perbesar &amp; Zoom</button>
               <button type="button" onclick="exportDiagramSvg('svgPcbTop', 'pcb_top_${boardSlug}', 'png')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-download text-[10px]"></i> Export PNG</button>
               <button type="button" onclick="exportDiagramSvg('svgPcbTop', 'pcb_top_${boardSlug}', 'svg')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]">SVG</button>
             </div>
@@ -3819,6 +4400,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[11px] font-mono text-amber-300/90 mr-1">Garis TEBAL = timah dobel / kawat 0.8mm</span>
+              <button type="button" onclick="openSvgZoomModal('svgPcbBottom', 'PCB Bottom Layer — ${p.code}')" class="p-btn p-btn-primary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-search-plus text-[10px]"></i> Perbesar &amp; Zoom</button>
               <button type="button" onclick="exportDiagramSvg('svgPcbBottom', 'pcb_bottom_${boardSlug}', 'png')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]"><i class="pi pi-download text-[10px]"></i> Export PNG</button>
               <button type="button" onclick="exportDiagramSvg('svgPcbBottom', 'pcb_bottom_${boardSlug}', 'svg')" class="p-btn p-btn-secondary !min-h-[26px] px-2.5 text-[11px]">SVG</button>
             </div>
@@ -3886,13 +4468,15 @@
         </div>
       `;
 
+      const isPcb = activeSchematicMountMode === 'pcb';
+      const isBolt5 = activeSchematicLockMode === 'bolt5';
       const bomAndStepsHtml = `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Daftar Belanja (BOM) -->
+          <!-- Daftar Belanja Lengkap (BOM) -->
           <div class="rounded-xl border overflow-hidden" style="border-color: var(--p-border);">
-            <div class="px-3.5 py-2.5 border-b flex items-center justify-between" style="background: var(--p-subtle); border-color: var(--p-border);">
-              <span class="text-xs font-semibold">🛒 Daftar Belanja Rakit PCB (1 Pintu)</span>
-              <span class="text-[11px] font-mono" style="color: var(--p-text-muted);">${p.code}</span>
+            <div class="px-3.5 py-2.5 border-b flex flex-wrap items-center justify-between gap-1" style="background: var(--p-subtle); border-color: var(--p-border);">
+              <span class="text-xs font-semibold">🛒 Daftar Belanja Alat &amp; Komponen Lengkap (1 Pintu)</span>
+              <span class="text-[11px] font-mono" style="color: var(--p-text-muted);">${p.code} · ${isPcb ? 'Pakai PCB 8×12' : 'Tanpa PCB (Screw)'} · ${isBolt5 ? 'Bolt 5-Kabel' : 'EM Lock'}</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -3905,66 +4489,96 @@
                 </thead>
                 <tbody class="divide-y" style="border-color: var(--p-border);">
                   <tr>
-                    <td class="py-2 px-3"><strong>PCB Lubang Double Layer FR4 Hijau</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Ukuran 7×9 cm (pas) atau 9×15 cm (lega)</div></td>
+                    <td class="py-2 px-3"><strong>${isS3 ? 'ESP32-S3 DevKitC-1 N8R2 (44-Pin USB-C)' : 'ESP32 WROOM-32 CP2102 (30/38-Pin)'}</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Otak pengendali akses pintu + WiFi</div></td>
                     <td class="py-2 px-2 text-center font-mono">1</td>
-                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">WAJIB</span></td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
                   </tr>
+                  ${isPcb ? `
+                    <tr>
+                      <td class="py-2 px-3"><strong>PCB Lubang Double Layer FR4 Hijau 8×12 cm</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Jangan beli Single Layer (pad gampang copot)</div></td>
+                      <td class="py-2 px-2 text-center font-mono">1</td>
+                      <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-3"><strong>Female Pin Header 2.54mm + Terminal KF301 5.08mm</strong><div class="text-[11px]" style="color: var(--p-text-muted);">2–3 strip header (${p.headerSpec}) + 4 pcs KF301</div></td>
+                      <td class="py-2 px-2 text-center font-mono">1 set</td>
+                      <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                    </tr>
+                  ` : `
+                    <tr>
+                      <td class="py-2 px-3"><strong>${isS3 ? 'ESP32-S3 44-Pin Expansion Board Screw Terminal' : 'ESP32 Shield DT-Y6593 Screw Terminal'}</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Tinggal colok ESP32 &amp; jepit kabel pakai obeng (tanpa PCB)</div></td>
+                      <td class="py-2 px-2 text-center font-mono">1</td>
+                      <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                    </tr>
+                  `}
                   <tr>
-                    <td class="py-2 px-3"><strong>Female Pin Header 2.54mm (1×40 Pin)</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Dipotong untuk socket ESP32 &amp; Shifter (${p.headerSpec})</div></td>
-                    <td class="py-2 px-2 text-center font-mono">2–3 strip</td>
-                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">WAJIB</span></td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 px-3"><strong>Terminal Block Screw KF301 (Pitch 5.08mm)</strong><div class="text-[11px]" style="color: var(--p-text-muted);">2× 2-Pin (12V &amp; Magnet) + 2× 4-Pin (Cat6 Pintu)</div></td>
-                    <td class="py-2 px-2 text-center font-mono">4 pcs</td>
-                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">WAJIB</span></td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 px-3"><strong>Kabel Jumper Kawat Tunggal AWG22 / AWG24</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Atau kawat isi kabel LAN Cat6 untuk jumper jalur bawah</div></td>
-                    <td class="py-2 px-2 text-center font-mono">1–2 m</td>
-                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">WAJIB</span></td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 px-3"><strong>Dioda 1N4007 (Flyback Proteksi Magnet)</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Pasang di terminal Magnet (gelang perak ke +12V/NC1)</div></td>
-                    <td class="py-2 px-2 text-center font-mono">1 pcs</td>
-                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400">WAJIB</span></td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 px-3"><strong>Kapasitor Elco 470µF 16V atau 25V</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Stabilizer 5V anti-reboot saat relay cetak-cetek</div></td>
-                    <td class="py-2 px-2 text-center font-mono">1 pcs</td>
-                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-400">OPSIONAL</span></td>
-                  </tr>
-                  <tr>
-                    <td class="py-2 px-3"><strong>Alat Solder (Solder 40W + Timah 0.8mm + Multimeter)</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Multimeter wajib untuk cek output LM2596 tepat 5.0V</div></td>
+                    <td class="py-2 px-3"><strong>PSU 12V DC Jaring 3A–5A + Step-Down LM2596</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Sumber listrik 12V untuk kunci/reader &amp; penurun 5V untuk ESP32</div></td>
                     <td class="py-2 px-2 text-center font-mono">1 set</td>
-                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-400">ALAT</span></td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>Logic Level Shifter 4-Channel (3.3V ↔ 5V)</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Pelindung sinyal D0, D1, BEEP, LED agar pin ESP32 tidak rusak</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>Modul Relay 5V 1-Channel (Jumper H/L) + Dioda 1N4007</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Saklar pemutus 12V magnet + dioda anti-lonjakan arus balik</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1 set</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>${isBolt5 ? 'Hanging Bolt Lock 12V Fail-Safe (5 Kabel + Sensor)' : 'EM Lock 280kg 12V Fail-Safe + Bracket ZL'}</strong><div class="text-[11px]" style="color: var(--p-text-muted);">${isBolt5 ? 'Cocok pintu kaca frameless 12mm / frame rata' : 'Cocok pintu kayu / aluminium standar'}</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>Wiegand RFID Reader 12V + Tombol Exit + Kartu RFID</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Reader Wiegand 26/34-bit (outdoor/indoor) &amp; Push Button NO/COM</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1 set</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>WAGO PCT-215 / PCT-218 + WAGO SPL-5 &amp; SPL-3</strong><div class="text-[11px]" style="color: var(--p-text-muted);">PCT untuk cabang daya di box; SPL untuk sambungan rapi di pintu</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1 set</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>Kabel Belden Cat6 + Kabel Serabut AWG 24 (4 Warna)</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Cat6 untuk tarikan ke pintu (5–15 m); AWG 24 @ 1m/warna untuk jumper box</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1 set</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-success text-[10px]">WAJIB</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>Skun 1.25-4 + Box Panel + Elco 470µF 16V (Opsional)</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Skun untuk baut PSU 12V (12–15 pcs); Elco untuk cadangan stabilizer 5V</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1 set</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-warn text-[10px]">OPSIONAL</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3"><strong>Multimeter Digital + Obeng Kecil + Tang Kupas + Solder 40W</strong><div class="text-[11px]" style="color: var(--p-text-muted);">Multimeter WAJIB untuk cek output LM2596 tepat 5.0V sebelum colok ESP32</div></td>
+                    <td class="py-2 px-2 text-center font-mono">1 set</td>
+                    <td class="py-2 px-3"><span class="p-tag p-tag-info text-[10px]">ALAT</span></td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Urutan Solder Aman untuk Pemula + Info Elco -->
+          <!-- Tutorial Urutan Rakit Aman untuk Pemula -->
           <div class="space-y-3">
             <div class="rounded-xl border p-3.5 space-y-2.5" style="border-color: var(--p-border); background: var(--p-subtle);">
-              <div class="text-xs font-semibold">🔧 Urutan Rakit &amp; Solder Aman (Pemula)</div>
+              <div class="text-xs font-semibold">🔧 Tutorial Urutan Rakit Aman (Untuk Pemula)</div>
               <ol class="list-decimal list-inside space-y-1.5 text-xs leading-relaxed" style="color: var(--p-text-secondary);">
-                <li><strong>Jangan solder ESP32 langsung ke PCB!</strong> Solder <em>Female Header</em>-nya dulu. Tujuannya kalau ESP32 rusak atau mau ganti board, tinggal cabut-pasang.</li>
-                <li><strong>Setel LM2596 ke 5.0V SEBELUM colok ESP32:</strong> Sambungkan adaptor 12V ke <code>IN+</code>/<code>IN-</code> LM2596, ukur <code>OUT+</code>/<code>OUT-</code> pakai multimeter, putar baut kuningan sampai tepat <strong>5.0V</strong>.</li>
-                <li><strong>Solder Jalur Power &amp; GND dulu (Tebal):</strong> Hubungkan semua GND jadi 1 jalur (Common Ground), lalu jalur +12V dan +5V.</li>
-                <li><strong>Solder Jalur Sinyal (Tipis):</strong> Sambung pin ESP32 (<code>${p.d0}, ${p.d1}, ${p.beep}, ${p.led}</code>) ➔ Shifter <code>LV1–LV4</code>, lalu <code>HV1–HV4</code> ➔ Terminal Cat6.</li>
-                <li><strong>Cek Konslet (Beep Test Multimeter):</strong> Sebelum colok ESP32 dan listrik, pastikan jalur <code>+12V</code>, <code>+5V</code>, dan <code>GND</code> tidak saling menyentuh/konslet.</li>
-                <li><strong>Pasang Dioda 1N4007 di Terminal Magnet:</strong> Pastikan <strong>gelang perak</strong> mengarah ke <code>+12V (NC1)</code> dan badan hitam polos ke <code>GND</code>.</li>
+                <li><strong>Pasang Kabel AC ke PSU 12V:</strong> Gunakan skun <code>1.25-4</code> pada baut <code>L, N, Ground</code>. Cek lampu PSU menyala stabil.</li>
+                <li><strong>Setel LM2596 ke 5.0V SEBELUM colok ESP32:</strong> Hubungkan <code>+12V</code> &amp; <code>GND</code> PSU ke <code>IN+</code>/<code>IN-</code> LM2596, ukur <code>OUT+</code>/<code>OUT-</code> pakai multimeter, putar baut kuningan sampai tepat <strong>5.0V</strong>!</li>
+                <li><strong>${isPcb ? 'Solder Female Header &amp; Terminal di PCB:' : 'Colok ESP32 ke Expansion Board Screw:'}</strong> ${isPcb ? 'Jangan solder ESP32 langsung! Solder socket-nya dulu, lalu sambung jalur tebal (+12V, +5V, GND) di sisi bawah.' : 'Sambungkan kabel AWG 24 ke baut terminal sesuai pin schematic, lalu gabungkan semua GND ke WAGO PCT-218.'}</li>
+                <li><strong>Pasang Level Shifter &amp; Relay 5V:</strong> Pastikan sisi <code>LV</code> mendapat <code>3V3</code> dari ESP32 dan sisi <code>HV</code> mendapat <code>+5V</code>. Set jumper Relay ke posisi <code>H</code> (Active HIGH).</li>
+                <li><strong>Pasang Kunci &amp; Dioda 1N4007 di Pintu:</strong> Sambung <code>+12V</code> dari <code>NC1</code> Relay dan <code>GND</code>. Pasang Dioda <code>1N4007</code> (gelang perak ke <code>+12V</code>). ${isBolt5 ? 'Sambung Sensor <code>COM</code> ke <code>GND</code> dan <code>NC</code> ke <code>' + (isS3 ? 'GPIO 17' : 'GPIO 33') + '</code>, set timer Bolt ke 0s.' : ''}</li>
+                <li><strong>Flash Firmware &amp; Uji Coba:</strong> Upload kode/firmware <code>${p.code}</code>, cek status <strong>ONLINE</strong> di web, lalu tes tap kartu &amp; tombol Exit!</li>
               </ol>
             </div>
 
-            <div class="rounded-xl border p-3.5 space-y-1.5 text-xs" style="border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.08);">
-              <div class="font-semibold text-amber-400">💡 Perlu Pasang Elco 470µF Sekarang?</div>
+            <div class="rounded-xl border p-3.5 space-y-1.5 text-xs" style="border-color: var(--p-warn-border); background: var(--p-warn-bg);">
+              <div class="font-semibold" style="color: var(--p-warn-text);">💡 Info Elco 470µF &amp; Tips Anti-Error</div>
               <p class="leading-relaxed" style="color: var(--p-text-secondary);">
-                <strong>Tidak wajib sekarang</strong> kalau sistemmu saat ini sudah jalan lancar tanpa ESP32 restart sendiri, karena modul <strong>LM2596</strong> bawaan sudah punya kapasitor filter di dalamnya.
-              </p>
-              <p class="leading-relaxed" style="color: var(--p-text-secondary);">
-                Pasang Elco <code>470µF 16V/25V</code> (kaki panjang <code>+</code> ke <code>+5V</code>, kaki pendek bergaris <code>-</code> ke <code>GND</code>) jika nanti saat rakit di PCB kamu mengalami <strong>ESP32 sering reboot/putus WiFi pas relay buka-tutup</strong>. Harganya cuma Rp 500 – Rp 1.000, jadi boleh sekalian dibeli buat cadangan.
+                Elco <code>470µF 16V/25V</code> bersifat <strong>opsional</strong> (pasang di jalur <code>+5V</code> &amp; <code>GND</code> jika ESP32 terasa sering restart sendiri saat relay bekerja). Jangan pernah menyambung kabel <code>+12V</code> langsung ke pin GPIO ESP32!
               </p>
             </div>
           </div>
@@ -3984,8 +4598,8 @@
       const defaultUnlockMs = door?.unlockDurationMs || 5000;
       const format = document.getElementById('fwFormatSelect')?.value || 'platformio';
       const serverUrl = (document.getElementById('fwServerUrl')?.value || window.location.origin).trim().replace(/\/+$/, '');
-      const apiKey = (document.getElementById('fwApiKey')?.value || state.deviceApiKey || 'CHANGE_ME_DEVICE_API_KEY').trim();
-      const wifiSsid = document.getElementById('fwWifiSsid')?.value || 'YOUR_WIFI_SSID';
+      const apiKey = (document.getElementById('fwApiKey')?.value || state.deviceApiKey || 'rahasia-esp32-key-2026').trim();
+      const wifiSsid = document.getElementById('fwWifiSsid')?.value || 'senayana';
       const wifiPass = document.getElementById('fwWifiPass')?.value || '';
       const pinRelay = Number(document.getElementById('fwPinRelay')?.value) || 4;
       const relayActiveHigh = (document.getElementById('fwRelayLogic')?.value || 'HIGH') === 'HIGH';
@@ -3993,9 +4607,11 @@
       const pinD1 = Number(document.getElementById('fwPinD1')?.value) || 19;
       const isS3Board = document.getElementById('fwBoardTypeSelect')?.value === 'ESP32_S3';
       const pinExit = Number(document.getElementById('fwPinExit')?.value) || (isS3Board ? 15 : 27);
+      const pinSound = Number(document.getElementById('fwPinSound')?.value) || (isS3Board ? 18 : 32);
       const pinLed = isS3Board ? 16 : 25;
       const pinBeep = isS3Board ? 7 : 23;
       const enableExit = document.getElementById('fwEnableExit')?.checked !== false;
+      const enableSound = document.getElementById('fwEnableSound')?.checked === true;
 
       const localhostWarn = document.getElementById('fwLocalhostWarn');
       if (localhostWarn) {
@@ -4003,12 +4619,40 @@
       }
 
       const headerLine = format === 'platformio' ? '#include <Arduino.h>\n' : '';
-      const exitConstBlock = enableExit
+      const soundConstBlock = enableSound
+        ? `const int PIN_SOUND = ${pinSound};  // Sensor Suara SEN-0014 (Pin DO -> GPIO ${pinSound}, VCC -> 3V3, GND -> GND)\n`
+        : '';
+      const soundVarsBlock = enableSound
+        ? `unsigned long lastClapTime = 0;\nunsigned long lastSoundTrigger = 0;\nint clapCount = 0;\nconst unsigned long SOUND_MIN_GAP_MS = 180;\nconst unsigned long SOUND_WINDOW_MS = 900;\nconst unsigned long SOUND_COOLDOWN_MS = 3000;\n`
+        : '';
+      const soundSetupBlock = enableSound
+        ? `  pinMode(PIN_SOUND, INPUT); // SEN-0014 DO (suplai 3.3V langsung, tanpa shifter)\n`
+        : '';
+      const soundLoopBlock = enableSound ? `
+  // 2b. Baca Sensor Suara SEN-0014 (Pola 2x Tepuk/Ketuk agar tidak salah picu)
+  if (digitalRead(PIN_SOUND) == HIGH && (now - lastSoundTrigger > SOUND_COOLDOWN_MS)) {
+    if (clapCount == 0 || (now - lastClapTime > SOUND_WINDOW_MS)) {
+      clapCount = 1;
+      lastClapTime = now;
+      Serial.println("[SOUND] Ketukan/tepukan ke-1 terdeteksi...");
+    } else if (now - lastClapTime >= SOUND_MIN_GAP_MS) {
+      clapCount = 0;
+      lastSoundTrigger = now;
+      Serial.println("[SOUND] 2x tepukan/ketukan valid! Membuka pintu...");
+      if (currentMode != "LOCKDOWN") {
+        unlockDoor(defaultUnlockMs);
+      } else {
+        Serial.println("[SOUND] Ditolak: pintu sedang mode LOCKDOWN.");
+      }
+    }
+  }
+` : '';
+      const exitConstBlock = (enableExit
         ? `const int PIN_EXIT  = ${pinExit};   // Tombol Exit (sambung ke GPIO ${pinExit} & GND)\n`
-        : '';
-      const exitVarsBlock = enableExit
+        : '') + soundConstBlock;
+      const exitVarsBlock = (enableExit
         ? `unsigned long lastExitPress = 0;\nconst unsigned long EXIT_COOLDOWN_MS = 1500;\n`
-        : '';
+        : '') + soundVarsBlock;
       const exitFnBlock = enableExit ? `
 void sendExitButtonToServer() {
   if (currentMode == "LOCKDOWN") {
@@ -4046,11 +4690,11 @@ void sendExitButtonToServer() {
 }
 ` : '';
 
-      const exitSetupBlock = enableExit
+      const exitSetupBlock = (enableExit
         ? `  pinMode(PIN_EXIT, INPUT_PULLUP);\n`
-        : '';
+        : '') + soundSetupBlock;
 
-      const exitLoopBlock = enableExit ? `
+      const exitLoopBlock = (enableExit ? `
   // 2. Baca Tombol Exit (Active LOW ke GND)
   if (digitalRead(PIN_EXIT) == LOW && (now - lastExitPress > EXIT_COOLDOWN_MS)) {
     delay(40); // debounce
@@ -4059,7 +4703,7 @@ void sendExitButtonToServer() {
       sendExitButtonToServer();
     }
   }
-` : '';
+` : '') + soundLoopBlock;
 
       const code = `${headerLine}#include <WiFi.h>
 #include <HTTPClient.h>
@@ -4289,11 +4933,11 @@ ${exitLoopBlock}
   }
 }`;
 
-      return { code, doorId, format, pinRelay, pinD0, pinD1, pinExit, enableExit, relayActiveHigh };
+      return { code, doorId, format, pinRelay, pinD0, pinD1, pinExit, enableExit, pinSound, enableSound, relayActiveHigh };
     }
 
     function renderFirmwareCode() {
-      const { code, doorId, format, pinRelay, pinD0, pinD1, pinExit, enableExit, relayActiveHigh } = buildEsp32Source();
+      const { code, doorId, format, pinRelay, pinD0, pinD1, pinExit, enableExit, pinSound, enableSound, relayActiveHigh } = buildEsp32Source();
       const fileName = format === 'platformio' ? 'src/main.cpp' : `access_door_${doorId.replace(/[^a-z0-9_]/gi, '_')}.ino`;
 
       document.getElementById('fwCodeOutput').textContent = code;
@@ -4306,6 +4950,7 @@ ${exitLoopBlock}
         ['Wiegand Reader D1 (Putih)', `GPIO ${pinD1}`, 'Lewat Logic Level Shifter (HV2 -> LV2)'],
         ['Reader LED (Biru)', (document.getElementById('fwBoardTypeSelect')?.value === 'ESP32_S3') ? 'GPIO 16' : 'GPIO 25', 'Lewat Level Shifter (LV4 -> HV4). LOW = Hijau (diterima/buka), HIGH = Merah (terkunci/ditolak). Firmware SDN v2.1.7+'],
         ...(enableExit ? [['Tombol Exit (Push Button)', `GPIO ${pinExit}`, `Kaki 1 ke GPIO ${pinExit}, kaki 2 ke GND`]] : []),
+        ...(enableSound ? [['Sensor Suara SEN-0014 (DO)', `GPIO ${pinSound}`, `Direct tanpa shifter: VCC ke 3V3 ESP32, GND ke Common GND, DO ke GPIO ${pinSound} (AO dibiarkan kosong)`]] : []),
         ['Magnetic Lock 12V', 'Relay COM & NC', 'Pasang dioda 1N4007 paralel terbalik di terminal magnet (garis putih ke +12V)'],
         ['Common Ground', 'GND ESP32', 'Gabungkan GND Adaptor 12V, ESP32, Reader, Relay, dan Level Shifter']
       ];
@@ -5275,12 +5920,18 @@ ${exitLoopBlock}
         if (hud) hud.textContent = 'Kamera Aktif · Siap Scan';
         clearFaceOverlay();
 
-        faceScanInterval = setInterval(() => {
-          const autoOn = document.getElementById('faceAutoScanToggle')?.checked;
-          if (autoOn && !faceUnlockPausedAfterMatch && !faceScanBusy) {
-            captureAndRecognizeFaceFrame(false);
-          }
-        }, 950);
+        const scheduleNextFaceScan = (delayMs = 220) => {
+          if (faceScanInterval) clearTimeout(faceScanInterval);
+          faceScanInterval = setTimeout(async () => {
+            if (!faceMediaStream) return;
+            const autoOn = document.getElementById('faceAutoScanToggle')?.checked;
+            if (autoOn && !faceUnlockPausedAfterMatch && !faceScanBusy) {
+              await captureAndRecognizeFaceFrame(false);
+            }
+            if (faceMediaStream) scheduleNextFaceScan(220);
+          }, delayMs);
+        };
+        scheduleNextFaceScan(180);
       } catch (err) {
         if (hud) hud.textContent = 'Kamera Gagal Dibuka';
         setFaceResultBanner('danger', `Gagal mengakses kamera: ${err.message || 'Izin kamera ditolak'}`);
@@ -5289,7 +5940,7 @@ ${exitLoopBlock}
 
     function stopFaceCamera() {
       if (faceScanInterval) {
-        clearInterval(faceScanInterval);
+        clearTimeout(faceScanInterval);
         faceScanInterval = null;
       }
       faceScanBusy = false;
@@ -5424,7 +6075,7 @@ ${exitLoopBlock}
       try {
         const vw = video.videoWidth || 640;
         const vh = video.videoHeight || 480;
-        const targetW = Math.min(640, vw);
+        const targetW = Math.min(360, vw);
         const targetH = Math.round((targetW / vw) * vh);
 
         const snapCanvas = document.createElement('canvas');
@@ -5432,7 +6083,7 @@ ${exitLoopBlock}
         snapCanvas.height = targetH;
         const sctx = snapCanvas.getContext('2d');
         sctx.drawImage(video, 0, 0, targetW, targetH);
-        const imageBase64 = snapCanvas.toDataURL('image/jpeg', 0.82);
+        const imageBase64 = snapCanvas.toDataURL('image/jpeg', 0.62);
 
         const doorId = document.getElementById('faceUnlockDoorSelect')?.value || selectedDoorId || 'pintu-utama';
         const durSec = Math.max(1, Math.min(60, Number(document.getElementById('faceUnlockDurationSec')?.value) || 5));

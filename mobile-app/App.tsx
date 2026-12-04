@@ -15,7 +15,9 @@ import {
   fetchAdminState,
   getSavedConfig,
   saveBiometricPref,
+  saveThemePref,
 } from './src/api';
+import { AppThemeMode, DARK_THEME, LIGHT_THEME } from './src/theme';
 import { AdminStatePayload } from './src/types';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { DoorsScreen } from './src/screens/DoorsScreen';
@@ -32,6 +34,8 @@ function MainApp() {
   const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER_URL);
   const [token, setToken] = useState<string | null>(null);
   const [biometricEnabled, setBiometricEnabled] = useState(true);
+  const [themeMode, setThemeMode] = useState<AppThemeMode>('dark');
+  const theme = themeMode === 'light' ? LIGHT_THEME : DARK_THEME;
   const [stateData, setStateData] = useState<AdminStatePayload | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<TabKey>('doors');
@@ -67,6 +71,7 @@ function MainApp() {
       const cfg = await getSavedConfig();
       setServerUrl(cfg.serverUrl);
       setBiometricEnabled(cfg.biometricEnabled);
+      setThemeMode(cfg.themeMode);
       if (cfg.token) {
         setToken(cfg.token);
         await loadState(cfg.serverUrl, cfg.token);
@@ -101,19 +106,25 @@ function MainApp() {
     await saveBiometricPref(val);
   }
 
+  async function handleToggleTheme() {
+    const next: AppThemeMode = themeMode === 'dark' ? 'light' : 'dark';
+    setThemeMode(next);
+    await saveThemePref(next);
+  }
+
   if (booting) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#10b981" />
-        <Text style={styles.bootText}>Memuat Access Door Control...</Text>
+      <View style={[styles.center, { backgroundColor: theme.bg }]}>
+        <ActivityIndicator size="large" color={theme.primary} />
+        <Text style={[styles.bootText, { color: theme.textMuted }]}>Memuat Access Door Control...</Text>
       </View>
     );
   }
 
   if (!token || !stateData) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <StatusBar style="light" />
+      <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
+        <StatusBar style={themeMode === 'light' ? 'dark' : 'light'} />
         <LoginScreen
           initialServerUrl={serverUrl}
           onLoginSuccess={handleLoginSuccess}
@@ -135,21 +146,31 @@ function MainApp() {
             : 'Pengaturan & SDN';
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="light" />
-      <View style={styles.topBar}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]} edges={['top', 'bottom']}>
+      <StatusBar style={themeMode === 'light' ? 'dark' : 'light'} />
+      <View style={[styles.topBar, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
         <View>
-          <Text style={styles.topTitle}>{pageTitle}</Text>
-          <Text style={styles.topSub}>
+          <Text style={[styles.topTitle, { color: theme.text }]}>{pageTitle}</Text>
+          <Text style={[styles.topSub, { color: theme.textMuted }]}>
             {stateData.currentUser.name} · {stateData.currentUser.role}
           </Text>
         </View>
-        <Pressable
-          onPress={() => loadState(serverUrl, token, true)}
-          style={styles.refreshBtn}
-        >
-          <Ionicons name="refresh" size={18} color="#cbd5e1" />
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pressable
+            onPress={handleToggleTheme}
+            accessibilityLabel="Ubah tema gelap atau terang"
+            style={[styles.refreshBtn, { backgroundColor: theme.subtle, borderColor: theme.border }]}
+          >
+            <Ionicons name={themeMode === 'light' ? 'moon' : 'sunny'} size={18} color={theme.primaryText} />
+          </Pressable>
+          <Pressable
+            onPress={() => loadState(serverUrl, token, true)}
+            accessibilityLabel="Muat ulang data"
+            style={[styles.refreshBtn, { backgroundColor: theme.subtle, borderColor: theme.border }]}
+          >
+            <Ionicons name="refresh" size={18} color={theme.textSecondary} />
+          </Pressable>
+        </View>
       </View>
 
       {syncError ? (
@@ -221,7 +242,7 @@ function MainApp() {
         )}
       </View>
 
-      <View style={styles.tabBar}>
+      <View style={[styles.tabBar, { backgroundColor: theme.card, borderTopColor: theme.border }]}>
         {(
           [
             { key: 'doors', label: 'Pintu', icon: 'lock-open-outline' },
@@ -236,17 +257,18 @@ function MainApp() {
             <Pressable
               key={item.key}
               onPress={() => setTab(item.key)}
-              style={styles.tabItem}
+              style={[styles.tabItem, active && { backgroundColor: theme.primarySoft, borderRadius: 12, marginHorizontal: 4, paddingVertical: 4 }]}
             >
               <Ionicons
                 name={item.icon}
-                size={20}
-                color={active ? '#10b981' : '#64748b'}
+                size={21}
+                color={active ? theme.primaryStrong : theme.textMuted}
               />
               <Text
                 style={[
                   styles.tabLabel,
-                  active && { color: '#10b981', fontWeight: '700' },
+                  { color: theme.textMuted },
+                  active && { color: theme.primaryText, fontWeight: '700' },
                 ]}
               >
                 {item.label}

@@ -6,8 +6,8 @@ const zlib = require('zlib');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'CHANGE_ME_ADMIN_PASSWORD';
-const DEVICE_API_KEY = process.env.DEVICE_API_KEY || 'CHANGE_ME_DEVICE_API_KEY';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const DEVICE_API_KEY = process.env.DEVICE_API_KEY || 'rahasia-esp32-key-2026';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const FIRMWARE_DIR = path.join(DATA_DIR, 'firmware');
@@ -93,7 +93,7 @@ const defaultDb = {
     },
     {
       username: 'admin-pusat',
-      password: 'CHANGE_ME_SITE_PASSWORD',
+      password: 'pusat123',
       name: 'Admin Site Pusat',
       role: 'SITE_ADMIN',
       accessMode: 'READ_WRITE',
@@ -102,7 +102,7 @@ const defaultDb = {
     },
     {
       username: 'viewer',
-      password: 'CHANGE_ME_VIEWER_PASSWORD',
+      password: 'read123',
       name: 'Petugas Monitoring (Read-Only)',
       role: 'VIEWER',
       accessMode: 'READ_ONLY',
@@ -2171,13 +2171,13 @@ app.post('/api/admin/sdn/policy', requireAdmin, requireWriteAccess, (req, res) =
 // ---------------- ISOLATED ACCESS-DOOR FACE RECOGNITION DB & PERMIT/DENY ROLES ----------------
 const FACE_AI_CANDIDATE_URLS = [
   process.env.FACE_RECOG_URL,
-  'http://192.168.1.100:8090',
-  'http://192.168.1.105:8090',
+  'http://192.168.100.100:8090',
+  'http://192.168.100.105:8090',
   'http://presensi_app:8080'
 ].filter(Boolean);
 
 const SFACE_MATCH_THRESHOLD = Number(process.env.SFACE_THRESHOLD) || 0.38;
-let activeFaceAiBaseUrl = FACE_AI_CANDIDATE_URLS[0] || 'http://192.168.1.100:8090';
+let activeFaceAiBaseUrl = FACE_AI_CANDIDATE_URLS[0] || 'http://192.168.100.100:8090';
 
 async function fetchStatelessFaceAi(apiPath, options = {}, timeoutMs = 8000) {
   const orderedUrls = [

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -25,6 +26,22 @@ export function LoginScreen({ initialServerUrl, onLoginSuccess }: Props) {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [kbOpen, setKbOpen] = useState(false);
+  const scrollRef = useRef<any>(null);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => {
+      setKbOpen(true);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKbOpen(false);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   async function handleLogin() {
     if (!serverUrl.trim() || !username.trim() || !password) {
@@ -51,10 +68,14 @@ export function LoginScreen({ initialServerUrl, onLoginSuccess }: Props) {
   return (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        ref={scrollRef}
+        contentContainerStyle={[
+          styles.container,
+          kbOpen && { justifyContent: 'flex-start', paddingTop: 28, paddingBottom: 24 },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.logoWrap}>
@@ -80,7 +101,7 @@ export function LoginScreen({ initialServerUrl, onLoginSuccess }: Props) {
             style={styles.input}
             value={serverUrl}
             onChangeText={setServerUrl}
-            placeholder="https://access-door.example.com"
+            placeholder="https://acd.luhulima.my.id"
             placeholderTextColor="#64748b"
             autoCapitalize="none"
             autoCorrect={false}
@@ -108,6 +129,7 @@ export function LoginScreen({ initialServerUrl, onLoginSuccess }: Props) {
               placeholderTextColor="#64748b"
               secureTextEntry={!showPass}
               autoCapitalize="none"
+              onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150)}
             />
             <Pressable
               onPress={() => setShowPass(!showPass)}
